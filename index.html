@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>adop | 展示会タペストリー・パネル制作</title>
+  <meta name="description" content="展示会のタペストリー・パネル制作はadopへ。プロのデザイナーが対応します。">
+
+  <!-- OGP -->
+  <meta property="og:title" content="adop | 展示会タペストリー・パネル制作">
+  <meta property="og:description" content="展示会のタペストリー・パネル制作はadopへ。プロのデザイナーが対応します。">
+  <meta property="og:image" content="img/ogp.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ========================================
+  PAGE BACKGROUND（固定背景 / ページ全体通して表示）
+  Figma参照: PC_固定背景 (1366×1044px) → 1枚の合成画像
+======================================== -->
+<div class="page-bg" aria-hidden="true">
+  <img
+    src="img/page-bg.png"
+    alt=""
+    class="page-bg__img"
+    width="1366"
+    height="1044"
+  >
+</div><!-- /.page-bg -->
+
+<!-- ========================================
+  HEADER
+======================================== -->
+<header class="site-header" id="site-header">
+  <div class="header-inner">
+
+    <a href="#" class="header-logo" aria-label="adop トップへ戻る">
+      <img
+        src="img/logo.svg"
+        alt="adop"
+        width="96"
+        height="57"
+        class="header-logo__img"
+      >
+    </a><!-- /.header-logo -->
+
+    <nav class="header-nav" aria-label="グローバルナビゲーション">
+      <a href="#production" class="header-nav__link">特徴</a>
+      <a href="#works" class="header-nav__link">制作事例</a>
+      <a href="#flow" class="header-nav__link">ご依頼の流れ</a>
+      <a href="#faq" class="header-nav__link">よくあるご質問</a>
+    </nav><!-- /.header-nav -->
+
+    <a href="https://adop.co.jp/contact/" class="header-cta">
+      <img
+        src="img/icon-mail.svg"
+        alt=""
+        aria-hidden="true"
+        width="20"
+        height="15"
+        class="header-cta__icon"
+      >
+      <span class="header-cta__text">無料相談はこちら</span>
+    </a><!-- /.header-cta -->
+
+    <!-- SP: CTAボタン（テキストのみ・アイコンなし） -->
+    <a href="https://adop.co.jp/contact/" class="header-cta-sp">無料相談</a><!-- /.header-cta-sp -->
+
+    <!-- SP: ハンバーガーボタン -->
+    <button
+      class="header-hamburger"
+      id="hamburger"
+      aria-label="メニューを開く"
+      aria-expanded="false"
+      aria-controls="drawer"
+      type="button"
+    >
+      <span class="header-hamburger__bar"></span>
+      <span class="header-hamburger__bar"></span>
+      <span class="header-hamburger__bar"></span>
+    </button><!-- /.header-hamburger -->
+
+  </div><!-- /.header-inner -->
+</header><!-- /.site-header -->
+
+<!-- SP: ドロワーメニュー -->
+<div class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-label="ナビゲーションメニュー">
+  <nav class="drawer-nav" aria-label="スマートフォンナビゲーション">
+    <a href="#production" class="drawer-nav__link">特徴</a>
+    <a href="#works" class="drawer-nav__link">制作事例</a>
+    <a href="#flow" class="drawer-nav__link">ご依頼の流れ</a>
+    <a href="#faq" class="drawer-nav__link">よくあるご質問</a>
+  </nav><!-- /.drawer-nav -->
+</div><!-- /.drawer -->
+<div class="drawer-overlay" id="drawer-overlay" aria-hidden="true"></div>
+
+<!-- ========================================
+  MAIN
+======================================== -->
+<main>
+
+<!-- ========================================
+  MV（メインビジュアル）
+======================================== -->
+<section class="mv" id="mv" aria-label="メインビジュアル">
+
+  <!-- 背景グラデーション形状（PC） -->
+  <div class="mv__bg" aria-hidden="true">
+    <img
+      src="img/mv-bg.png"
+      alt=""
+      width="1308"
+      height="634"
+      class="mv__bg-img"
+    >
+  </div><!-- /.mv__bg -->
+
+  <!-- 背景グラデーション形状（SP） -->
+  <div class="mv__bg-sp" aria-hidden="true">
+    <img
+      src="img/mv-bg-sp.png"
+      alt=""
+      width="342"
+      height="295"
+      class="mv__bg-sp__img"
+    >
+  </div><!-- /.mv__bg-sp -->
+
+  <!-- キャッチコピー -->
+  <h1 class="mv__title">
+    デザイン会社が作る<br>
+    展示会タペストリー・パネル制作
+  </h1><!-- /.mv__title -->
+
+  <!-- サブテキスト -->
+  <p class="mv__text">
+    今あるカタログやチラシから、<br>
+    "伝わる展示会デザイン"を制作します。
+  </p><!-- /.mv__text -->
+
+  <!-- CTAボタン -->
+  <a href="https://adop.co.jp/contact/" class="mv__cta">
+    <img
+      src="img/mv-icon-mail.svg"
+      alt=""
+      aria-hidden="true"
+      width="25"
+      height="19"
+      class="mv__cta-icon"
+    >
+    <span class="mv__cta-text">無料相談はこちら</span>
+  </a><!-- /.mv__cta -->
+
+  <!-- 制作事例カルーセル（自動切り替え） -->
+  <div
+    class="mv__images"
+    role="region"
+    aria-label="制作事例スライドショー"
+    aria-roledescription="カルーセル"
+  >
+    <!-- スライド1: 初期 center -->
+    <div class="mv__carousel-item mv__carousel-item--center" role="group" aria-roledescription="スライド" aria-label="1 / 3">
+      <img
+        src="img/mv-img-center.png"
+        alt="展示会ブースデザイン制作事例"
+        loading="lazy"
+        class="mv__img-inner"
+      >
+    </div><!-- /.mv__carousel-item -->
+    <!-- スライド2: 初期 right -->
+    <div class="mv__carousel-item mv__carousel-item--right" role="group" aria-roledescription="スライド" aria-label="2 / 3" aria-hidden="true">
+      <img
+        src="img/mv-img-right.png"
+        alt="制作事例"
+        loading="lazy"
+        class="mv__img-inner"
+      >
+    </div><!-- /.mv__carousel-item -->
+    <!-- スライド3: 初期 left -->
+    <div class="mv__carousel-item mv__carousel-item--left" role="group" aria-roledescription="スライド" aria-label="3 / 3" aria-hidden="true">
+      <img
+        src="img/mv-img-left.png"
+        alt="制作事例"
+        loading="lazy"
+        class="mv__img-inner"
+      >
+    </div><!-- /.mv__carousel-item -->
+  </div><!-- /.mv__images -->
+
+</section><!-- /.mv -->
+
+<!-- ========================================
+  お悩みセクション
+======================================== -->
+<section class="concern" id="concern" aria-label="こんなお悩みありませんか">
+
+  <div class="concern__card">
+
+    <!-- カード形状（V字底面SVG）PC -->
+    <img
+      src="img/concern-card.svg"
+      alt=""
+      aria-hidden="true"
+      class="concern__card-bg"
+    >
+
+    <!-- カード形状（V字底面SVG）SP -->
+    <img
+      src="img/sp_concern-card.svg"
+      alt=""
+      aria-hidden="true"
+      class="concern__card-bg-sp"
+    >
+
+    <!-- コンテンツエリア: バナー・タイトル・アイテム -->
+    <div class="concern__content">
+
+      <!-- バナー + タイトル（flex-col gap:54px） -->
+      <div class="concern__header">
+        <div class="concern__banner">
+          <span class="concern__banner-text">展示会担当者のみなさん！</span>
+        </div><!-- /.concern__banner -->
+        <h2 class="concern__title">こんなお悩み<span class="concern__title-break" aria-hidden="true"></span>ありませんか？</h2>
+      </div><!-- /.concern__header -->
+
+      <!-- お悩みリスト（アイテムを絶対配置）-->
+      <div class="concern__items-wrapper">
+        <ul class="concern__list">
+          <li class="concern__item" style="--ci-x: 0; --ci-y: 0;">
+            <img src="img/concern-icon.svg" alt="" aria-hidden="true" class="concern__item-icon">
+            <span class="concern__item-text">展示会用のタペストリーやパネルを作りたい</span>
+          </li>
+          <li class="concern__item" style="--ci-x: 621; --ci-y: 0;">
+            <img src="img/concern-icon.svg" alt="" aria-hidden="true" class="concern__item-icon">
+            <span class="concern__item-text">サイズや仕様がよく分からない</span>
+          </li>
+          <li class="concern__item" style="--ci-x: 190; --ci-y: 113;">
+            <img src="img/concern-icon.svg" alt="" aria-hidden="true" class="concern__item-icon">
+            <span class="concern__item-text">今あるパンフレットやチラシのデザインを活用したい</span>
+          </li>
+          <li class="concern__item" style="--ci-x: 37; --ci-y: 226;">
+            <img src="img/concern-icon.svg" alt="" aria-hidden="true" class="concern__item-icon">
+            <span class="concern__item-text">ブース壁面とは別に説明パネルを作りたい</span>
+          </li>
+          <li class="concern__item" style="--ci-x: 632; --ci-y: 226;">
+            <img src="img/concern-icon.svg" alt="" aria-hidden="true" class="concern__item-icon">
+            <span class="concern__item-text">長く使えるものを作りたい</span>
+          </li>
+          <li class="concern__item" style="--ci-x: 0; --ci-y: 339;">
+            <img src="img/concern-icon.svg" alt="" aria-hidden="true" class="concern__item-icon">
+            <span class="concern__item-text">いつもよりも少しだけ装飾したい</span>
+          </li>
+          <li class="concern__item" style="--ci-x: 500; --ci-y: 339;">
+            <img src="img/concern-icon.svg" alt="" aria-hidden="true" class="concern__item-icon">
+            <span class="concern__item-text">展示会専門業者にはデザイン依頼できない</span>
+          </li>
+        </ul><!-- /.concern__list -->
+      </div><!-- /.concern__items-wrapper -->
+
+    </div><!-- /.concern__content -->
+
+    <!-- イラスト -->
+    <img
+      src="img/concern-illust.svg"
+      alt=""
+      aria-hidden="true"
+      class="concern__illust"
+    >
+
+  </div><!-- /.concern__card -->
+
+</section><!-- /.concern -->
+
+<!-- ========================================
+  Productionセクション
+======================================== -->
+<section class="production" id="production" aria-label="アドップの展示会タペストリー・パネル制作">
+
+  <!-- キャッチコピー -->
+  <!-- SP: <span class="production__catch-break"> で改行（PC では非表示） -->
+  <p class="production__catch">そのお悩み<span class="production__catch-comma">、</span><span class="production__catch-break" aria-hidden="true"></span>アドップが解決します!</p>
+
+  <!-- イラスト -->
+  <img
+    src="img/production-illust.svg"
+    alt=""
+    aria-hidden="true"
+    class="production__illust"
+    loading="lazy"
+  >
+
+  <!-- ホワイトカード -->
+  <div class="production__card">
+    <div class="production__inner">
+
+      <!-- 見出し -->
+      <div class="production__heading">
+        <p class="production__heading-en">Production</p>
+        <p class="production__heading-ja">アドップの<span class="production__heading-ja__br" aria-hidden="true"></span>展示会タペストリー・<span class="production__heading-ja__br" aria-hidden="true"></span>パネル制作</p>
+      </div><!-- /.production__heading -->
+
+      <!-- 特徴カード4枚 -->
+      <div class="production__features">
+        <div class="production__feature">
+          <img src="img/production-card-1.svg" alt="" aria-hidden="true" class="production__feature-bg" loading="lazy">
+          <img src="img/production-icon-1.svg" alt="" aria-hidden="true" class="production__feature-icon" loading="lazy">
+          <div class="production__feature-text">
+            <p>カタログ・チラシ・</p>
+            <p>会社案内などの</p>
+            <p>既存素材から制作可能</p>
+          </div><!-- /.production__feature-text -->
+        </div><!-- /.production__feature -->
+        <div class="production__feature">
+          <img src="img/production-card-2.svg" alt="" aria-hidden="true" class="production__feature-bg" loading="lazy">
+          <img src="img/production-icon-2.svg" alt="" aria-hidden="true" class="production__feature-icon" loading="lazy">
+          <div class="production__feature-text">
+            <p>「3秒で伝わる」</p>
+            <p>展示会で目立つ</p>
+            <p>レイアウト設計</p>
+          </div><!-- /.production__feature-text -->
+        </div><!-- /.production__feature -->
+        <div class="production__feature">
+          <img src="img/production-card-3.svg" alt="" aria-hidden="true" class="production__feature-bg" loading="lazy">
+          <img src="img/production-icon-3.svg" alt="" aria-hidden="true" class="production__feature-icon" loading="lazy">
+          <div class="production__feature-text">
+            <p>毎回使える</p>
+            <p>展示会ツールとして</p>
+            <p>設計</p>
+          </div><!-- /.production__feature-text -->
+        </div><!-- /.production__feature -->
+        <div class="production__feature">
+          <img src="img/production-card-4.svg" alt="" aria-hidden="true" class="production__feature-bg" loading="lazy">
+          <img src="img/production-icon-4.svg" alt="" aria-hidden="true" class="production__feature-icon" loading="lazy">
+          <div class="production__feature-text">
+            <p>初めてでも</p>
+            <p>サイズ・仕様から</p>
+            <p>サポート</p>
+          </div><!-- /.production__feature-text -->
+        </div><!-- /.production__feature -->
+      </div><!-- /.production__features -->
+
+      <!-- SP: 特徴カード（縦積み・PC では非表示）
+        Figma SP: 294×auto / rounded-10px / pt-24 pb-32 px-20 / gap-10(icon↔text)
+        色: #7dd8e8 / #9077b5 / #c73d95 / #f9659e -->
+      <div class="production__features-sp">
+
+        <div class="production__feature-sp production__feature-sp--1">
+          <img src="img/production-icon-1.svg" alt="" aria-hidden="true" class="production__feature-sp__icon" loading="lazy">
+          <div class="production__feature-sp__text">
+            <p>カタログ・チラシ・会社案内などの</p>
+            <p>既存素材から制作可能</p>
+          </div><!-- /.production__feature-sp__text -->
+        </div><!-- /.production__feature-sp -->
+
+        <div class="production__feature-sp production__feature-sp--2">
+          <img src="img/production-icon-2.svg" alt="" aria-hidden="true" class="production__feature-sp__icon" loading="lazy">
+          <div class="production__feature-sp__text">
+            <p>「3秒で伝わる」</p>
+            <p>展示会で目立つレイアウト設計</p>
+          </div><!-- /.production__feature-sp__text -->
+        </div><!-- /.production__feature-sp -->
+
+        <div class="production__feature-sp production__feature-sp--3">
+          <img src="img/production-icon-3.svg" alt="" aria-hidden="true" class="production__feature-sp__icon" loading="lazy">
+          <div class="production__feature-sp__text">
+            <p>毎回使える</p>
+            <p>展示会ツールとして設計</p>
+          </div><!-- /.production__feature-sp__text -->
+        </div><!-- /.production__feature-sp -->
+
+        <div class="production__feature-sp production__feature-sp--4">
+          <img src="img/production-icon-4.svg" alt="" aria-hidden="true" class="production__feature-sp__icon" loading="lazy">
+          <div class="production__feature-sp__text">
+            <p>初めてでも</p>
+            <p>サイズ・仕様からサポート</p>
+          </div><!-- /.production__feature-sp__text -->
+        </div><!-- /.production__feature-sp -->
+
+      </div><!-- /.production__features-sp -->
+
+      <!-- ビフォーアフタースライダー -->
+      <div class="production__slider">
+        <div class="production__slider-viewport">
+          <div class="production__slider-track" id="production-track">
+            <div class="production__slide">
+              <div class="production__slide-img"><!-- ★実画像に差し替え予定 --></div>
+              <p class="production__slide-label">既存カタログ</p>
+            </div><!-- /.production__slide -->
+            <div class="production__slider-arrow-wrap" aria-hidden="true">
+              <img src="img/production-arrow.svg" alt="" class="production__slider-arrow" loading="lazy">
+            </div><!-- /.production__slider-arrow-wrap -->
+            <div class="production__slide">
+              <div class="production__slide-img"><!-- ★実画像に差し替え予定 --></div>
+              <p class="production__slide-label">展示会用に再設計</p>
+            </div><!-- /.production__slide -->
+            <div class="production__slider-arrow-wrap" aria-hidden="true">
+              <img src="img/production-arrow.svg" alt="" class="production__slider-arrow" loading="lazy">
+            </div><!-- /.production__slider-arrow-wrap -->
+            <div class="production__slide">
+              <div class="production__slide-img"><!-- ★実画像に差し替え予定 --></div>
+              <p class="production__slide-label">タペストリー / パネル</p>
+            </div><!-- /.production__slide -->
+          </div><!-- /.production__slider-track -->
+        </div><!-- /.production__slider-viewport -->
+
+        <!-- ページネーションドット -->
+        <div class="production__dots" role="tablist" aria-label="スライド切り替え">
+          <button class="production__dot production__dot--active" data-index="0" role="tab" aria-label="スライド1" aria-selected="true" type="button">1</button>
+          <button class="production__dot" data-index="1" role="tab" aria-label="スライド2" type="button">2</button>
+          <button class="production__dot" data-index="2" role="tab" aria-label="スライド3" type="button">3</button>
+        </div><!-- /.production__dots -->
+      </div><!-- /.production__slider -->
+
+    </div><!-- /.production__inner -->
+  </div><!-- /.production__card -->
+
+</section><!-- /.production -->
+
+<!-- ========================================
+  Worksセクション（制作事例）
+  Figma参照: PC_Works / node-id:110-972
+======================================== -->
+<section class="works" id="works" aria-label="制作事例">
+
+  <!-- ホワイトカード（イラストをカード内絶対配置） -->
+  <div class="works__card">
+
+    <!-- イラスト（カード右上） -->
+    <img
+      src="img/works-illust.svg"
+      alt=""
+      aria-hidden="true"
+      class="works__illust"
+      loading="lazy"
+    >
+
+    <!-- 見出し + 説明テキスト（幅1172px、中央揃え） -->
+    <div class="works__header">
+
+      <div class="works__heading">
+        <p class="works__heading-en">Works</p>
+        <p class="works__heading-ja">制作事例</p>
+      </div><!-- /.works__heading -->
+
+      <div class="works__desc">
+        <p>ブースの世界観を最大限に引き立てる<span class="works__desc__br" aria-hidden="true"></span>制作物をご提案します。</p>
+        <p>ターゲットに刺さる<span class="works__desc__br" aria-hidden="true"></span>キャッチコピーの考案から<span class="works__desc__br" aria-hidden="true"></span>デザインまで、<span class="works__desc__br" aria-hidden="true"></span>一貫したサポートが可能です。</p>
+      </div><!-- /.works__desc -->
+
+    </div><!-- /.works__header -->
+
+    <!-- カルーセルビューポート（カード全幅 1268px） -->
+    <div class="works__carousel-viewport">
+      <div class="works__carousel-track" id="works-track">
+
+        <div class="works__work">
+          <div class="works__work-img">
+            <img src="img/works-slide-sample.png" alt="製造業：展示会バックパネルの制作事例" loading="lazy">
+          </div><!-- /.works__work-img -->
+          <p class="works__work-label">製造業：<span class="works__work-label__br" aria-hidden="true"></span>展示会バックパネル</p>
+        </div><!-- /.works__work -->
+
+        <div class="works__work">
+          <div class="works__work-img">
+            <img src="img/works-slide-sample.png" alt="業種：社名が入りますの制作事例" loading="lazy">
+          </div><!-- /.works__work-img -->
+          <p class="works__work-label">業種：<span class="works__work-label__br" aria-hidden="true"></span>社名が入ります</p>
+        </div><!-- /.works__work -->
+
+        <div class="works__work">
+          <div class="works__work-img">
+            <img src="img/works-slide-sample.png" alt="BtoB企業：商品説明タペストリーの制作事例" loading="lazy">
+          </div><!-- /.works__work-img -->
+          <p class="works__work-label">BtoB企業：<span class="works__work-label__br" aria-hidden="true"></span>商品説明タペストリー</p>
+        </div><!-- /.works__work -->
+
+        <div class="works__work">
+          <div class="works__work-img">
+            <img src="img/works-slide-sample.png" alt="業種：社名が入りますの制作事例" loading="lazy">
+          </div><!-- /.works__work-img -->
+          <p class="works__work-label">業種：<span class="works__work-label__br" aria-hidden="true"></span>社名が入ります</p>
+        </div><!-- /.works__work -->
+
+      </div><!-- /.works__carousel-track -->
+    </div><!-- /.works__carousel-viewport -->
+
+    <!-- ページネーションドット -->
+    <div class="works__dots" role="tablist" aria-label="制作事例スライド切り替え">
+      <button class="works__dot works__dot--active" data-index="0" role="tab" aria-label="スライド1" aria-selected="true" type="button">1</button>
+      <button class="works__dot" data-index="1" role="tab" aria-label="スライド2" type="button">2</button>
+      <button class="works__dot" data-index="2" role="tab" aria-label="スライド3" type="button">3</button>
+      <button class="works__dot" data-index="3" role="tab" aria-label="スライド4" type="button">4</button>
+    </div><!-- /.works__dots -->
+
+  </div><!-- /.works__card -->
+
+</section><!-- /.works -->
+
+<!-- ========================================
+  FLOW
+======================================== -->
+<section class="flow" id="flow" aria-label="ご依頼のながれ">
+  <div class="flow__wrap">
+
+    <img src="img/flow-illust.svg" alt="" aria-hidden="true" class="flow__illust" loading="lazy">
+
+    <div class="flow__card">
+
+      <div class="flow__heading">
+        <p class="flow__heading-en">FLOW</p>
+        <p class="flow__heading-ja">ご依頼のながれ</p>
+      </div><!-- /.flow__heading -->
+
+      <div class="flow__steps">
+
+        <div class="flow__step">
+          <img src="img/flow-icon-1.svg" alt="" aria-hidden="true" class="flow__step-icon" loading="lazy">
+          <div class="flow__step-text">
+            <p class="flow__step-title">お問い合わせ<br class="flow__br-pc" aria-hidden="true">ご依頼</p>
+            <p class="flow__step-desc">まずはメールフォームより<br>お問合せください。</p>
+          </div><!-- /.flow__step-text -->
+        </div><!-- /.flow__step -->
+
+        <img src="img/flow-arrow.svg" alt="" aria-hidden="true" class="flow__arrow" loading="lazy">
+
+        <div class="flow__step">
+          <img src="img/flow-icon-2.svg" alt="" aria-hidden="true" class="flow__step-icon" loading="lazy">
+          <div class="flow__step-text">
+            <p class="flow__step-title">お打ち合わせ・<br class="flow__br-pc" aria-hidden="true">ヒアリング</p>
+            <p class="flow__step-desc">概要・必要ツールを確認。</p>
+          </div><!-- /.flow__step-text -->
+        </div><!-- /.flow__step -->
+
+        <img src="img/flow-arrow.svg" alt="" aria-hidden="true" class="flow__arrow" loading="lazy">
+
+        <div class="flow__step">
+          <img src="img/flow-icon-3.svg" alt="" aria-hidden="true" class="flow__step-icon" loading="lazy">
+          <div class="flow__step-text">
+            <p class="flow__step-title">お見積り</p>
+            <p class="flow__step-desc">内容をもとにお見積りを<br>ご提示します。</p>
+          </div><!-- /.flow__step-text -->
+        </div><!-- /.flow__step -->
+
+        <img src="img/flow-arrow.svg" alt="" aria-hidden="true" class="flow__arrow" loading="lazy">
+
+        <div class="flow__step">
+          <img src="img/flow-icon-4.svg" alt="" aria-hidden="true" class="flow__step-icon" loading="lazy">
+          <div class="flow__step-text">
+            <p class="flow__step-title">デザイン</p>
+            <p class="flow__step-desc">内容に合わせて<br>デザイン制作します。</p>
+          </div><!-- /.flow__step-text -->
+        </div><!-- /.flow__step -->
+
+        <img src="img/flow-arrow.svg" alt="" aria-hidden="true" class="flow__arrow" loading="lazy">
+
+        <div class="flow__step">
+          <img src="img/flow-icon-5.svg" alt="" aria-hidden="true" class="flow__step-icon" loading="lazy">
+          <div class="flow__step-text">
+            <p class="flow__step-title">納品</p>
+            <p class="flow__step-desc">日程に合わせて<br class="flow__br-pc" aria-hidden="true">納品します。</p>
+          </div><!-- /.flow__step-text -->
+        </div><!-- /.flow__step -->
+
+      </div><!-- /.flow__steps -->
+
+    </div><!-- /.flow__card -->
+
+  </div><!-- /.flow__wrap -->
+</section><!-- /.flow -->
+
+<!-- ========================================
+  FAQ
+======================================== -->
+<section class="faq" id="faq" aria-label="よくあるご質問">
+  <div class="faq__wrap">
+
+    <img src="img/faq-illust.svg" alt="" aria-hidden="true" class="faq__illust" loading="lazy">
+
+    <div class="faq__card">
+
+      <div class="faq__heading">
+        <p class="faq__heading-en">FAQ</p>
+        <p class="faq__heading-ja">よくあるご質問</p>
+      </div><!-- /.faq__heading -->
+
+      <div class="faq__list">
+
+        <div class="faq__item">
+          <div class="faq__q-section">
+            <div class="faq__q-row">
+              <span class="faq__badge" aria-hidden="true">Q</span>
+              <p class="faq__question">サイズや仕様が分からない場合でも展示会パネル制作は依頼できますか？</p>
+            </div><!-- /.faq__q-row -->
+            <div class="faq__divider" aria-hidden="true"></div>
+          </div><!-- /.faq__q-section -->
+          <p class="faq__answer">はい、可能です。展示会のブースサイズや設置場所、ご使用用途をお伺いしたうえで、最適なサイズや仕様をご提案いたします。展示会が初めてのお客様でも安心してご相談いただけます。</p>
+        </div><!-- /.faq__item -->
+
+        <div class="faq__item">
+          <div class="faq__q-section">
+            <div class="faq__q-row">
+              <span class="faq__badge" aria-hidden="true">Q</span>
+              <p class="faq__question">カタログやチラシから展示会タペストリー・パネル制作は可能ですか？</p>
+            </div><!-- /.faq__q-row -->
+            <div class="faq__divider" aria-hidden="true"></div>
+          </div><!-- /.faq__q-section -->
+          <p class="faq__answer">はい、可能です。既存のカタログ・チラシ・会社案内などのデザインデータを活用し、展示会向けに見やすく再構成して制作いたします。既存デザインを活かすことで、統一感を保ちながら効率的な制作が可能です。</p>
+        </div><!-- /.faq__item -->
+
+        <div class="faq__item">
+          <div class="faq__q-section">
+            <div class="faq__q-row">
+              <span class="faq__badge" aria-hidden="true">Q</span>
+              <p class="faq__question">デザインから展示会パネル制作を依頼することはできますか？</p>
+            </div><!-- /.faq__q-row -->
+            <div class="faq__divider" aria-hidden="true"></div>
+          </div><!-- /.faq__q-section -->
+          <p class="faq__answer">はい、デザイン制作から対応しております。掲載内容の整理やキャッチコピーのご相談を含め、展示会で伝わりやすいレイアウト・デザインをご提案いたします。</p>
+        </div><!-- /.faq__item -->
+
+        <div class="faq__item">
+          <div class="faq__q-section">
+            <div class="faq__q-row">
+              <span class="faq__badge" aria-hidden="true">Q</span>
+              <p class="faq__question">展示会タペストリー・パネルの印刷や納品まで対応していますか？</p>
+            </div><!-- /.faq__q-row -->
+            <div class="faq__divider" aria-hidden="true"></div>
+          </div><!-- /.faq__q-section -->
+          <p class="faq__answer">はい、対応可能です。デザイン制作だけでなく、印刷・加工・納品までワンストップで対応しております。ご希望の納期や納品場所に合わせて進行いたします。</p>
+        </div><!-- /.faq__item -->
+
+        <div class="faq__item">
+          <div class="faq__q-section">
+            <div class="faq__q-row">
+              <span class="faq__badge" aria-hidden="true">Q</span>
+              <p class="faq__question">短納期でも展示会パネル制作に対応できますか？</p>
+            </div><!-- /.faq__q-row -->
+            <div class="faq__divider" aria-hidden="true"></div>
+          </div><!-- /.faq__q-section -->
+          <p class="faq__answer">可能な限り対応しております。展示会直前でお急ぎの場合でも、スケジュールに応じて柔軟に対応いたします。まずはご希望納期をご相談ください。</p>
+        </div><!-- /.faq__item -->
+
+        <div class="faq__item">
+          <div class="faq__q-section">
+            <div class="faq__q-row">
+              <span class="faq__badge" aria-hidden="true">Q</span>
+              <p class="faq__question">1点のみの展示会タペストリー制作でも依頼できますか？</p>
+            </div><!-- /.faq__q-row -->
+            <div class="faq__divider" aria-hidden="true"></div>
+          </div><!-- /.faq__q-section -->
+          <p class="faq__answer">はい、1点からでも制作可能です。小規模な展示会やスポット利用向けの制作にも対応しておりますので、お気軽にご相談ください。</p>
+        </div><!-- /.faq__item -->
+
+        <div class="faq__item">
+          <div class="faq__q-section">
+            <div class="faq__q-row">
+              <span class="faq__badge" aria-hidden="true">Q</span>
+              <p class="faq__question">展示会で使い回しできるパネルデザインは制作できますか？</p>
+            </div><!-- /.faq__q-row -->
+            <div class="faq__divider" aria-hidden="true"></div>
+          </div><!-- /.faq__q-section -->
+          <p class="faq__answer">はい、可能です。展示会ごとに内容を差し替えやすい構成や、長期的に使用しやすい汎用性を考慮したデザイン設計もご提案しております。</p>
+        </div><!-- /.faq__item -->
+
+        <div class="faq__item">
+          <div class="faq__q-section">
+            <div class="faq__q-row">
+              <span class="faq__badge" aria-hidden="true">Q</span>
+              <p class="faq__question">写真や素材が少なくても展示会パネル制作は可能ですか？</p>
+            </div><!-- /.faq__q-row -->
+            <div class="faq__divider" aria-hidden="true"></div>
+          </div><!-- /.faq__q-section -->
+          <p class="faq__answer">はい、可能です。支給素材が少ない場合でも、レイアウトやデザイン表現を工夫しながら制作いたします。必要に応じてイメージ素材のご提案も可能です。</p>
+        </div><!-- /.faq__item -->
+
+        <div class="faq__item">
+          <div class="faq__q-section">
+            <div class="faq__q-row">
+              <span class="faq__badge" aria-hidden="true">Q</span>
+              <p class="faq__question">展示会ブース全体のデザインも相談できますか？</p>
+            </div><!-- /.faq__q-row -->
+            <div class="faq__divider" aria-hidden="true"></div>
+          </div><!-- /.faq__q-section -->
+          <p class="faq__answer">はい、ご相談可能です。タペストリーやパネル単体だけでなく、ブース全体のデザイン設計やビジュアル統一についても対応しております。</p>
+        </div><!-- /.faq__item -->
+
+        <div class="faq__item">
+          <div class="faq__q-section">
+            <div class="faq__q-row">
+              <span class="faq__badge" aria-hidden="true">Q</span>
+              <p class="faq__question">展示会タペストリー・パネル制作の費用感はどのくらいですか？</p>
+            </div><!-- /.faq__q-row -->
+            <div class="faq__divider" aria-hidden="true"></div>
+          </div><!-- /.faq__q-section -->
+          <p class="faq__answer">制作内容やサイズ、点数、印刷仕様によって異なります。ご要望やご予算に合わせて最適なプランをご提案いたしますので、まずはお気軽にお問い合わせください。</p>
+        </div><!-- /.faq__item -->
+
+      </div><!-- /.faq__list -->
+
+    </div><!-- /.faq__card -->
+
+  </div><!-- /.faq__wrap -->
+</section><!-- /.faq -->
+
+<!-- ========================================
+  CTA
+======================================== -->
+<section class="cta" id="contact" aria-label="お問い合わせ">
+  <div class="cta__inner">
+
+    <div class="cta__top">
+      <h2 class="cta__headline">
+        展示会タペストリー・<span class="cta__headline__br" aria-hidden="true"></span>パネル制作<br>まとめてお任せください!
+      </h2>
+      <a class="cta__btn" href="https://adop.co.jp/contact/" role="button">
+        <img src="img/cta-icon-mail.svg" alt="" aria-hidden="true" class="cta__btn-icon">
+        <span class="cta__btn-text">無料相談はこちら</span>
+      </a>
+    </div><!-- /.cta__top -->
+
+    <div class="cta__contact">
+      <div class="cta__phone-block">
+        <p class="cta__phone-label">お電話でのお問い合わせはこちら</p>
+        <div class="cta__phone-row">
+          <img src="img/cta-icon-phone.svg" alt="" aria-hidden="true" class="cta__phone-icon">
+          <a class="cta__phone-number" href="tel:0352097151">03-5209-7151</a>
+        </div><!-- /.cta__phone-row -->
+      </div><!-- /.cta__phone-block -->
+      <p class="cta__phone-hours">（平日10:00〜17:00）</p>
+    </div><!-- /.cta__contact -->
+
+  </div><!-- /.cta__inner -->
+</section><!-- /.cta -->
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+  <div class="footer__inner">
+
+    <a class="footer__logo" href="/" aria-label="adop トップへ">
+      <img src="img/footer-logo.svg" alt="adop" width="96" height="58" class="footer__logo-img">
+    </a>
+
+    <div class="footer__right">
+      <nav class="footer__nav" aria-label="フッターナビゲーション">
+        <a class="footer__nav-link" href="https://www.adop.co.jp/company" target="_blank" rel="noopener noreferrer">会社概要</a>
+        <a class="footer__nav-link" href="https://www.adop.co.jp/privacypolicy" target="_blank" rel="noopener noreferrer">個人情報保護方針</a>
+      </nav>
+      <small class="footer__copyright">copyright©adop Inc. All Rights Reserved.</small>
+    </div><!-- /.footer__right -->
+
+  </div><!-- /.footer__inner -->
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

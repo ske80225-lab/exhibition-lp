@@ -1,0 +1,2991 @@
+/* ============================================================
+  0. リセット & ベース
+============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-ja);
+  color: var(--color-black);
+  background-color: var(--color-black);   /* 固定背景のフォールバック色 */
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* 固定背景より上のレイヤーに乗せる */
+.site-header,
+main,
+footer,
+.drawer,
+.drawer-overlay {
+  position: relative;
+  z-index: 1;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font: inherit;
+}
+
+/* フォーカスリング */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+
+/* ============================================================
+  1. CSS変数（デザイントークン）
+============================================================ */
+:root {
+  /* ===== スケーリング基準幅 ===== */
+  --base-pc: 1366;   /* Figma PC アートボード幅 */
+  --base-sp: 390;    /* Figma SP アートボード幅 */
+
+  /*
+    --vw: JS が window.innerWidth を VW_MAX でクランプして設定 (px単位)
+    フォールバック: 100vw
+  */
+  --vw: 100vw;
+
+  /* ===== カラーパレット ===== */
+  --color-primary:   #CF111B;   /* ブランドレッド（ロゴアーク色） */
+  --color-black:     #1a1a1a;   /* テキスト黒 / CTA背景 */
+  --color-logo-text: #231815;   /* ロゴ文字色 */
+  --color-white:     #ffffff;   /* 白 */
+  --color-bg-gray:   #f3f2f0;   /* 背景グレー */
+  --color-footer:    #424242;   /* フッター背景 */
+
+  /* ===== フォント ===== */
+  --font-ja: 'Noto Sans JP', sans-serif;
+  --font-en: 'Montserrat', sans-serif;
+}
+
+
+/* ============================================================
+  2. 固定背景（PC_固定背景 / ページ全体通して表示）
+  Figma参照: PC_固定背景 (1366×1044px) → 1枚の合成画像
+  clip-path は JS（updatePageBgClip）が MV 下端に合わせて動的に設定
+============================================================ */
+
+.page-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;           /* コンテンツ(z-index:1)の下 */
+  background-color: var(--color-black);
+  overflow: hidden;
+  pointer-events: none; /* クリック・スクロールを透過 */
+}
+
+.page-bg__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+
+/* ============================================================
+  3. ヘッダー
+  Figma参照 (PC / 1366px):
+    height: 100px / logo: 96×57px / CTA: 268×68px
+    nav-font: 16px / nav-gap: 42px / CTA-font: 20px / CTA-tracking: 0.6px
+    padding-l: 24px / padding-r: 28px / border-radius: 50px
+  Figma参照 (SP / 390px):
+    height: 60px / logo: 64×38px / CTA(無料相談): 118×40px / font:16px / hamburger: 60px幅
+============================================================ */
+
+.site-header {
+  --pc-h: 100;   /* Figma PC: ヘッダー高さ */
+  --sp-h: 60;    /* ★要確認 */
+
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  background-color: var(--color-white);
+  transition: box-shadow 0.3s;
+}
+
+/* スクロール時にシャドウ */
+.site-header.is-scrolled {
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* -- ヘッダー内部レイアウト -- */
+.header-inner {
+  --pc-pad-l: 24;   /* Figma PC: ロゴ left 位置 */
+  --pc-pad-r: 28;   /* Figma PC: CTA right 余白 */
+
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-left:  calc(var(--pc-pad-l) * var(--vw) / var(--base-pc));
+  padding-right: calc(var(--pc-pad-r) * var(--vw) / var(--base-pc));
+}
+
+/* -- ロゴ -- */
+.header-logo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.header-logo__img {
+  --pc-logo-w: 96;   /* Figma PC: ロゴ幅 */
+  --pc-logo-h: 57;   /* Figma PC: ロゴ高さ */
+
+  width:  calc(var(--pc-logo-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-logo-h) * var(--vw) / var(--base-pc));
+}
+
+/* -- グローバルナビ -- */
+.header-nav {
+  --pc-nav-gap:  42;   /* Figma PC: nav アイテム間隔 */
+  --pc-nav-font: 16;   /* Figma PC: nav フォントサイズ */
+
+  display: flex;
+  align-items: center;
+  gap:       calc(var(--pc-nav-gap)  * var(--vw) / var(--base-pc));
+  font-size: calc(var(--pc-nav-font) * var(--vw) / var(--base-pc));
+  font-family: var(--font-ja);
+  font-weight: 500;
+  color: var(--color-black);
+  margin: 0 auto;   /* ロゴ・CTAの間で中央寄せ */
+}
+
+.header-nav__link {
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.header-nav__link:hover {
+  opacity: 0.6;
+}
+
+/* -- CTAボタン -- */
+.header-cta {
+  --pc-cta-w:    268;   /* Figma PC: CTA 幅 */
+  --pc-cta-h:     68;   /* Figma PC: CTA 高さ */
+  --pc-cta-font:  20;   /* Figma PC: CTA フォントサイズ */
+  --pc-cta-gap:   10;   /* アイコン〜テキスト間隔 (30px margin - 20px icon = 10px) */
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--pc-cta-gap) * var(--vw) / var(--base-pc));
+  flex-shrink: 0;
+  width:  calc(var(--pc-cta-w)    * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-cta-h)    * var(--vw) / var(--base-pc));
+  background-color: var(--color-black);
+  border: 1px solid transparent;
+  border-radius: 50px;
+  color: var(--color-white);
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size: calc(var(--pc-cta-font) * var(--vw) / var(--base-pc));
+  letter-spacing: 0.6px;   /* Figma: tracking 0.6px (固定値) */
+  white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.header-cta:hover {
+  background-color: var(--color-white);
+  border-color: var(--color-black);
+  color: var(--color-black);
+}
+
+.header-cta:hover .header-cta__icon {
+  filter: brightness(0);
+}
+
+.header-cta__icon {
+  --pc-icon-w: 20;   /* Figma PC: アイコン幅 */
+  --pc-icon-h: 15;   /* Figma PC: アイコン高さ */
+
+  display: block;
+  flex-shrink: 0;
+  width:  calc(var(--pc-icon-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-icon-h) * var(--vw) / var(--base-pc));
+  transition: filter 0.2s;
+}
+
+/* -- SP CTAボタン: SP のみ -- */
+.header-cta-sp {
+  display: none;
+}
+
+/* -- ハンバーガーボタン: SP のみ -- */
+.header-hamburger {
+  display: none;
+}
+
+
+/* ============================================================
+  4. MV（メインビジュアル）
+  Figma参照 (PC / 1366px):
+    height: 668px (content 640px + pb 28px)
+    bg-img: 1308×634px / left: 24px
+    title: 42px/62lh / top:74px left:98px
+    text:  24px/44lh / top:207px left:98px
+    CTA:   393×90px  / top:318px left:98px / radius:50px / font:24px / tracking:0.72px
+    image-group: left:572px top:225px / 770×365px
+    img-large: left:117px top:0 / 535×365px / radius:6px
+    img-small: top:72px / 325×222px / radius:6px
+    img-small-left: left:0 / img-small-right: left:445px
+  Figma参照 (SP / 390px):
+    height: 626px / px-24px pb-64px
+    bg(Vector1): left=24 top=0 / 342×295px
+    title: top=40 left=24 / w=300 / font=30px lh=44px（3行）
+    subtitle: top=202 left=24 / font=16px lh=24px
+    carousel: top=280 left=24 / 342×162px / center:238×162(left=52) / small:144×99(top=32)
+    CTA: top=502 left=24 / 342×60px / font=16px / shadow:0 32 20 -12
+============================================================ */
+
+.mv {
+  --pc-h: 668;   /* MV セクション高さ (640 content + 28 pb) */
+  --sp-h: 560;   /* ★要確認 */
+
+  position: relative;
+  width: 100%;
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  background-color: var(--color-white);
+  overflow: hidden;
+}
+
+/* -- 背景グラデーション形状（PC） -- */
+.mv__bg {
+  --pc-x: 24;      /* Figma PC: pl-24 オフセット */
+  --pc-w: 1308;    /* Figma PC: 1307.814px */
+  --pc-bg-h: 634;  /* Figma PC: 634.164px */
+
+  position: absolute;
+  top: 0;
+  left: calc(var(--pc-x) * var(--vw) / var(--base-pc));
+  width:  calc(var(--pc-w)    * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-bg-h) * var(--vw) / var(--base-pc));
+  pointer-events: none;
+}
+
+/* -- 背景グラデーション形状（SP） -- */
+/* Figma SP: 342×295px / x=24px / PC では非表示 */
+.mv__bg-sp {
+  display: none;   /* PC では非表示 */
+}
+
+.mv__bg-sp__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mv__bg-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* -- キャッチコピー -- */
+.mv__title {
+  --pc-x: 98;      /* Figma PC: 24(pl) + 74(ml) */
+  --pc-y: 74;
+  --pc-font: 42;
+  --pc-lh: 62;     /* Figma PC: leading-[62px] */
+
+  position: absolute;
+  top:  calc(var(--pc-y)    * var(--vw) / var(--base-pc));
+  left: calc(var(--pc-x)    * var(--vw) / var(--base-pc));
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(var(--pc-font) * var(--vw) / var(--base-pc));
+  line-height: calc(var(--pc-lh)   * var(--vw) / var(--base-pc));
+  color: var(--color-white);
+  white-space: nowrap;
+}
+
+/* -- サブテキスト -- */
+.mv__text {
+  --pc-x: 98;
+  --pc-y: 207;
+  --pc-font: 24;
+  --pc-lh: 44;   /* Figma PC: leading-[44px] */
+
+  position: absolute;
+  top:  calc(var(--pc-y)    * var(--vw) / var(--base-pc));
+  left: calc(var(--pc-x)    * var(--vw) / var(--base-pc));
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(var(--pc-font) * var(--vw) / var(--base-pc));
+  line-height: calc(var(--pc-lh)   * var(--vw) / var(--base-pc));
+  color: var(--color-white);
+  white-space: nowrap;
+}
+
+/* -- MV CTAボタン -- */
+.mv__cta {
+  --pc-x:    98;    /* Figma PC: 24(pl) + 74(ml) */
+  --pc-y:   318;
+  --pc-w:   393;
+  --pc-h:    90;
+  --pc-font: 24;
+  --pc-gap:   8;    /* アイコン右端〜テキスト左端の間隔 */
+
+  position: absolute;
+  top:  calc(var(--pc-y) * var(--vw) / var(--base-pc));
+  left: calc(var(--pc-x) * var(--vw) / var(--base-pc));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  background-color: var(--color-black);
+  border: 1px solid transparent;
+  border-radius: 50px;
+  box-shadow: 0 calc(46 * var(--vw) / var(--base-pc)) calc(20 * var(--vw) / var(--base-pc)) calc(-22 * var(--vw) / var(--base-pc)) rgba(0, 0, 0, 0.25);
+  color: var(--color-white);
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size: calc(var(--pc-font) * var(--vw) / var(--base-pc));
+  letter-spacing: 0.72px;
+  white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.mv__cta:hover {
+  background-color: var(--color-white);
+  border-color: var(--color-black);
+  color: var(--color-black);
+}
+
+.mv__cta:hover .mv__cta-icon {
+  filter: brightness(0);
+}
+
+.mv__cta-icon {
+  --pc-icon-w: 25;   /* Figma PC: アイコン幅 */
+  --pc-icon-h: 19;   /* Figma PC: アイコン高さ */
+
+  display: block;
+  flex-shrink: 0;
+  width:  calc(var(--pc-icon-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-icon-h) * var(--vw) / var(--base-pc));
+  transition: filter 0.2s;
+}
+
+/* -- 制作事例カルーセル -- */
+/*
+  Figma: 3枚が重なるレイアウト（Automatic Carousel）
+  center: 大・手前（z-index 2）/ left・right: 小・奥（z-index 1）
+  JS が CAROUSEL_INTERVAL ごとに各 item の --center/--left/--right クラスを更新
+*/
+.mv__images {
+  --pc-grp-x: 572;   /* Figma PC: 24(pl) + 548(ml) */
+  --pc-grp-y: 225;
+  --pc-grp-w: 770;   /* 右端 image30 まで: 445 + 325 */
+  --pc-grp-h: 365;   /* image20 高さ */
+
+  position: absolute;
+  top:  calc(var(--pc-grp-y) * var(--vw) / var(--base-pc));
+  left: calc(var(--pc-grp-x) * var(--vw) / var(--base-pc));
+  width:  calc(var(--pc-grp-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-grp-h) * var(--vw) / var(--base-pc));
+}
+
+/* 共通: カルーセルアイテム */
+.mv__carousel-item {
+  position: absolute;
+  border-radius: 6px;
+  overflow: hidden;
+  /* left / top / width / height の変化をアニメーション */
+  transition:
+    left   0.65s cubic-bezier(0.4, 0, 0.2, 1),
+    top    0.65s cubic-bezier(0.4, 0, 0.2, 1),
+    width  0.65s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.65s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+/* center: 大・手前 */
+/*   Figma PC: left:117px top:0 / 535×365px */
+.mv__carousel-item--center {
+  --pc-x: 117;
+  --pc-y: 0;
+  --pc-w: 535;
+  --pc-h: 365;
+
+  left:   calc(var(--pc-x) * var(--vw) / var(--base-pc));
+  top:    calc(var(--pc-y) * var(--vw) / var(--base-pc));
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  z-index: 2;
+  opacity: 1;
+  box-shadow: 0 calc(54 * var(--vw) / var(--base-pc))
+              calc(20 * var(--vw) / var(--base-pc))
+              calc(-22 * var(--vw) / var(--base-pc))
+              rgba(0, 0, 0, 0.25);
+}
+
+/* left: 小・奥左 */
+/*   Figma PC: left:0 top:72px / 325×222px */
+.mv__carousel-item--left {
+  --pc-x: 0;
+  --pc-y: 72;
+  --pc-w: 325;
+  --pc-h: 222;
+
+  left:   calc(var(--pc-x) * var(--vw) / var(--base-pc));
+  top:    calc(var(--pc-y) * var(--vw) / var(--base-pc));
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  z-index: 1;
+  opacity: 0.85;   /* 奥行き感のための軽い暗め */
+  box-shadow: 0 calc(54 * var(--vw) / var(--base-pc))
+              calc(20 * var(--vw) / var(--base-pc))
+              calc(-22 * var(--vw) / var(--base-pc))
+              rgba(0, 0, 0, 0.18);
+}
+
+/* right: 小・奥右 */
+/*   Figma PC: left:445px top:72px / 325×222px */
+.mv__carousel-item--right {
+  --pc-x: 445;
+  --pc-y: 72;
+  --pc-w: 325;
+  --pc-h: 222;
+
+  left:   calc(var(--pc-x) * var(--vw) / var(--base-pc));
+  top:    calc(var(--pc-y) * var(--vw) / var(--base-pc));
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  z-index: 1;
+  opacity: 0.85;
+  box-shadow: 0 calc(54 * var(--vw) / var(--base-pc))
+              calc(20 * var(--vw) / var(--base-pc))
+              calc(-22 * var(--vw) / var(--base-pc))
+              rgba(0, 0, 0, 0.18);
+}
+
+/* カルーセル内 img: コンテナにフィット */
+.mv__carousel-item .mv__img-inner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+
+/* ============================================================
+  5. SP ドロワーメニュー
+  Figma参照 (SP / 390px):
+    全画面ホワイト / ヘッダー60px分を確保 + gap56px / nav-gap:42px / font:20px Medium
+============================================================ */
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-white);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;   /* 上揃え（Figma: ヘッダー下からナビ開始） */
+  /* padding-top: ヘッダー高さ(60) + gap(56) = 116px （SP基準幅390で比例計算） */
+  padding-top: calc(116 * 100vw / var(--base-sp));
+  padding-bottom: calc(56 * 100vw / var(--base-sp));
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              visibility 0.35s;
+  visibility: hidden;
+}
+
+.drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.drawer-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(42 * 100vw / var(--base-sp));   /* Figma SP: gap 42px */
+}
+
+.drawer-nav__link {
+  font-family: var(--font-ja);
+  font-weight: 500;
+  font-size: calc(20 * 100vw / var(--base-sp));   /* Figma SP: 20px */
+  color: var(--color-black);
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.drawer-nav__link:hover {
+  opacity: 0.6;
+}
+
+.drawer-overlay {
+  display: none;
+}
+
+
+/* ============================================================
+  7. お悩みセクション
+  Figma参照 (PC / 1366px):
+    section pt: 130px / card: 1268×914px
+    content: left:95 top:100 / w:1070 / flex-col gap:54px
+    header: w:624 / flex-col gap:54px
+    banner: w:624 h:71 / font:32px Bold / text:white
+            gradient: #51d3e3 → #bc3593(48%) → #fc679f / border-radius:50px
+    title: font:48px Bold / color:#1a1a1a / center
+    illust: left:990 top:30 / 203×224px
+    items-wrapper: w:1070 h:432px
+    items: h:93px / bg:#ececec / border-radius: 50px 50px 50px 0
+           pl:30 pr:36 gap:14 / icon:34×34 / font:24px Bold
+  Figma参照 (SP / 390px):
+    ★要Figma確認
+============================================================ */
+
+.concern {
+  --pc-pt: 130;   /* Figma PC: section padding-top */
+
+  padding-top: calc(var(--pc-pt) * var(--vw) / var(--base-pc));
+}
+
+/* -- カード（V字底面の白いカード形状） -- */
+.concern__card {
+  --pc-w: 1268;   /* Figma PC: カード幅 */
+  --pc-h: 914;    /* Figma PC: カード高さ */
+
+  position: relative;
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  margin: 0 auto;
+}
+
+.concern__card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.concern__card-bg-sp {
+  display: none;   /* PC: 非表示 / SP: display:block */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* -- コンテンツエリア: バナー・タイトル・アイテムを縦flex -- */
+.concern__content {
+  --pc-l:   95;   /* Figma PC: content left within card */
+  --pc-t:  100;   /* Figma PC: content top within card */
+  --pc-w: 1070;   /* Figma PC: content width */
+  --pc-gap:  27;  /* Figma PC: gap between header and items-wrapper (54の半分) */
+
+  position: absolute;
+  left:  calc(var(--pc-l)   * var(--vw) / var(--base-pc));
+  top:   calc(var(--pc-t)   * var(--vw) / var(--base-pc));
+  width: calc(var(--pc-w)   * var(--vw) / var(--base-pc));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+}
+
+/* -- バナー + タイトル: 縦flex gap:54px -- */
+.concern__header {
+  --pc-w:   624;  /* Figma PC: header width */
+  --pc-gap:  27;  /* Figma PC: gap between banner and title (54の半分) */
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap:   calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  width: calc(var(--pc-w)   * var(--vw) / var(--base-pc));
+}
+
+/* -- グラデーションバナー -- */
+.concern__banner {
+  --pc-w: 624;   /* Figma PC: banner width */
+  --pc-h:  71;   /* Figma PC: banner height */
+
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  background: linear-gradient(to right, #51d3e3, #bc3593 48%, #fc679f);
+  border-radius: calc(50 * var(--vw) / var(--base-pc));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.concern__banner-text {
+  --pc-fs: 32;   /* Figma PC: banner font-size */
+
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size: calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  color: var(--color-white);
+  white-space: nowrap;
+}
+
+/* -- タイトル -- */
+.concern__title {
+  --pc-fs: 48;   /* Figma PC: title font-size */
+
+  width: 100%;
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:  calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  color: var(--color-black);
+  text-align: center;
+  line-height: normal;
+}
+
+.concern__title-break {
+  display: none;   /* PC: 1行 / SP: display:block で改行 */
+}
+
+/* -- イラスト -- */
+.concern__illust {
+  --pc-l: 990;   /* Figma PC: illust left within card */
+  --pc-t:  30;   /* Figma PC: illust top within card */
+  --pc-w: 203;   /* Figma PC: illust width */
+  --pc-h: 224;   /* Figma PC: illust height */
+
+  position: absolute;
+  left:   calc(var(--pc-l) * var(--vw) / var(--base-pc));
+  top:    calc(var(--pc-t) * var(--vw) / var(--base-pc));
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+}
+
+/* -- アイテムラッパー（絶対配置の基準） -- */
+.concern__items-wrapper {
+  --pc-w: 1070;   /* Figma PC: items area width */
+  --pc-h:  432;   /* Figma PC: items area height (339 + 93) */
+
+  position: relative;
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+}
+
+.concern__list {
+  position: absolute;
+  inset: 0;
+  list-style: none;
+}
+
+/* 各アイテム: 位置は inline style で --ci-x / --ci-y を指定 */
+.concern__item {
+  --pc-h:   93;   /* Figma PC: item height */
+  --pc-pl:  30;   /* Figma PC: item padding-left */
+  --pc-pr:  36;   /* Figma PC: item padding-right */
+  --pc-gap: 14;   /* Figma PC: item gap */
+
+  position: absolute;
+  left:         calc(var(--ci-x)    * var(--vw) / var(--base-pc));
+  top:          calc(var(--ci-y)    * var(--vw) / var(--base-pc));
+  height:       calc(var(--pc-h)    * var(--vw) / var(--base-pc));
+  padding-left: calc(var(--pc-pl)   * var(--vw) / var(--base-pc));
+  padding-right:calc(var(--pc-pr)   * var(--vw) / var(--base-pc));
+  gap:          calc(var(--pc-gap)  * var(--vw) / var(--base-pc));
+  display: flex;
+  align-items: center;
+  background-color: #ececec;
+  border-radius: calc(50 * var(--vw) / var(--base-pc))
+                 calc(50 * var(--vw) / var(--base-pc))
+                 calc(50 * var(--vw) / var(--base-pc))
+                 0;
+  white-space: nowrap;
+}
+
+.concern__item-icon {
+  --pc-size: 34;   /* Figma PC: icon size */
+
+  flex-shrink: 0;
+  width:  calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-size) * var(--vw) / var(--base-pc));
+}
+
+.concern__item-text {
+  --pc-fs: 24;   /* Figma PC: item font-size */
+
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size: calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  color: var(--color-black);
+  line-height: normal;
+}
+
+
+/* ============================================================
+  8. Productionセクション
+  Figma参照 (PC / 1366px):
+    section pt: 235px（card top） / catch: top:100 / illust: left:121 top:214 / 201×266px
+    card: left:49 top:235 / w:1268 / py:100 / border-radius:30px / bg:white
+    inner: w:1172 / flex-col gap:80px / centered
+    heading: flex-col gap:30px / w:468 / centered
+      heading-en: 84px Montserrat Bold / gradient / uppercase
+      heading-ja: 32px Noto Bold / #1a1a1a / line-height:32px
+    features: flex gap:16px / centered
+      each: 278×278px / pos:relative
+      icon: inset top:44 right:109 bottom:175 left:110 (≈44×44px)
+      text: inset top:124 right:39 bottom:79 left:39 (≈200px wide)
+            20px Bold white / line-height:30px
+    slider-viewport: overflow:hidden / h:549px
+    slide: w:737 / slide-img: h:491 / bg:#949494 / r:10 / shadow
+    slide-label: 24px Bold / mt:24 (515-491)
+    arrow: 145×119px / between slides
+    dots: gap:32px / each: 52×52px r:26 / mt:54 below slider
+  Figma参照 (SP / 390px):
+    ★要Figma確認
+============================================================ */
+
+.production {
+  --pc-pt: 235;   /* Figma PC: カード上端 = section padding-top */
+
+  position: relative;
+  padding-top: calc(var(--pc-pt) * var(--vw) / var(--base-pc));
+  padding-bottom: calc(80 * var(--vw) / var(--base-pc));
+}
+
+/* -- キャッチコピー（絶対配置: top:100, 水平中央） -- */
+.production__catch {
+  --pc-t:  100;   /* Figma PC: catch top */
+  --pc-fs:  60;   /* Figma PC: catch font-size */
+
+  position: absolute;
+  top:   calc(var(--pc-t)  * var(--vw) / var(--base-pc));
+  left:  50%;
+  transform: translateX(-50%);
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size: calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  color: var(--color-white);
+  text-shadow: 0 0 calc(20 * var(--vw) / var(--base-pc)) black;
+  white-space: nowrap;
+  line-height: normal;
+}
+
+.production__catch-comma {
+  letter-spacing: calc(-25.8 * var(--vw) / var(--base-pc));
+}
+
+/* -- イラスト（絶対配置: top:214, left:121） -- */
+.production__illust {
+  --pc-l: 121;   /* Figma PC: illust left */
+  --pc-t: 214;   /* Figma PC: illust top */
+  --pc-w: 201;   /* Figma PC: illust width */
+  --pc-h: 266;   /* Figma PC: illust height */
+
+  position: absolute;
+  left:   calc(var(--pc-l) * var(--vw) / var(--base-pc));
+  top:    calc(var(--pc-t) * var(--vw) / var(--base-pc));
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  z-index: 2;   /* カードより前面 */
+}
+
+/* -- ホワイトカード -- */
+.production__card {
+  --pc-w:  1268;   /* Figma PC: カード幅 */
+  --pc-py: 100;    /* Figma PC: カード上下padding */
+  --pc-r:   30;    /* Figma PC: border-radius */
+
+  width:   calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  margin:  0 auto;
+  padding: calc(var(--pc-py) * var(--vw) / var(--base-pc)) 0;
+  background-color: var(--color-white);
+  border-radius: calc(var(--pc-r) * var(--vw) / var(--base-pc));
+}
+
+/* -- カード内コンテンツ（flex-col gap:80） -- */
+.production__inner {
+  --pc-w:   1172;   /* Figma PC: inner content width */
+  --pc-gap:   80;   /* Figma PC: gap between sections */
+
+  width:   calc(var(--pc-w)   * var(--vw) / var(--base-pc));
+  margin:  0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+}
+
+/* -- 見出し（flex-col gap:30, w:468） -- */
+.production__heading {
+  --pc-w:   468;   /* Figma PC: heading width */
+  --pc-gap:  30;   /* Figma PC: gap between EN and JA */
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap:   calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  width: calc(var(--pc-w)   * var(--vw) / var(--base-pc));
+}
+
+.production__heading-en {
+  --pc-fs: 84;   /* Figma PC: "Production" font-size */
+
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size: calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  text-transform: uppercase;
+  /* グラデーションテキスト */
+  background: linear-gradient(to right, #51d3e3, #bc3593 48%, #fc679f);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;   /* Figma: gapをテキスト実寸から計測するため余白を除去 */
+}
+
+.production__heading-ja {
+  --pc-fs: 32;   /* Figma PC: subtitle font-size */
+
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height: calc(32 * var(--vw) / var(--base-pc));   /* Figma PC: leading:32px */
+  color: var(--color-black);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.production__heading-ja__br {
+  display: none;   /* PC: 1行 / SP: display:block で改行 */
+}
+
+/* -- 特徴カード4枚（flex gap:16） -- */
+.production__features {
+  --pc-gap: 16;   /* Figma PC: gap between feature cards */
+
+  display: flex;
+  gap: calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  justify-content: center;
+  width: 100%;
+}
+
+.production__feature {
+  --pc-size: 278;   /* Figma PC: circle size */
+
+  position: relative;
+  width:  calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  flex-shrink: 0;
+}
+
+.production__feature-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.production__feature-icon {
+  /* Figma PC: アイコンエリア top=44px / height=59px / 水平中央 @ 278px circle */
+  position: absolute;
+  top:  15.83%;                                          /* 44/278 = 15.83% */
+  left: 50%;
+  transform: translateX(-50%);
+  height: calc(59 * var(--vw) / var(--base-pc));        /* 固定高さ・幅は自然アスペクト比 */
+  width: auto;
+}
+
+.production__feature-text {
+  --pc-fs: 20;   /* Figma PC: feature text font-size */
+
+  /* inset: top:44.6% right:14.03% bottom:28.42% left:14.03% */
+  position: absolute;
+  top:    44.6%;
+  right:  14.03%;
+  bottom: 28.42%;
+  left:   14.03%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size: calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height: calc(30 * var(--vw) / var(--base-pc));   /* Figma PC: leading:30px */
+  color: var(--color-white);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* -- SP: キャッチ改行スパン（PC では非表示） -- */
+.production__catch-break {
+  display: none;
+}
+
+/* -- SP: 特徴カード縦積み（PC では非表示） -- */
+/* Figma SP: flex-col gap-20px / w-294px / 各カード rounded-10px pt-24 pb-32 px-20 */
+.production__features-sp {
+  display: none;   /* PC では非表示 */
+}
+
+.production__feature-sp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(10 * 100vw / var(--base-sp));   /* Figma SP: gap-10px (icon ↔ text) */
+  width: 100%;
+  border-radius: calc(10 * 100vw / var(--base-sp));
+  padding-top:    calc(24 * 100vw / var(--base-sp));
+  padding-bottom: calc(32 * 100vw / var(--base-sp));
+  padding-left:   calc(20 * 100vw / var(--base-sp));
+  padding-right:  calc(20 * 100vw / var(--base-sp));
+}
+
+/* カード別背景色（Figma SP） */
+.production__feature-sp--1 { background-color: #7dd8e8; }
+.production__feature-sp--2 { background-color: #9077b5; }
+.production__feature-sp--3 { background-color: #c73d95; }
+.production__feature-sp--4 { background-color: #f9659e; }
+
+.production__feature-sp__icon {
+  display: block;
+  flex-shrink: 0;
+  width:  calc(59 * 100vw / var(--base-sp));   /* Figma SP: 59×59px */
+  height: calc(59 * 100vw / var(--base-sp));
+  object-fit: contain;
+}
+
+.production__feature-sp__text {
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(16 * 100vw / var(--base-sp));   /* Figma SP: 16px */
+  line-height: calc(24 * 100vw / var(--base-sp));   /* Figma SP: lh 24px */
+  color: var(--color-white);
+  text-align: center;
+  width: calc(256 * 100vw / var(--base-sp));         /* Figma SP: w-256px */
+}
+
+/* -- スライダー全体ラッパー -- */
+.production__slider {
+  width: 100%;
+}
+
+/* -- スライダービューポート（overflow:hidden） -- */
+.production__slider-viewport {
+  --pc-h: 549;   /* Figma PC: slider viewport height */
+
+  overflow: hidden;
+  width: 100%;
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+}
+
+/* -- スライダートラック（transform で横スライド） -- */
+.production__slider-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  /* --slide-offset (Figma px単位) は JS が設定 */
+  transform: translateX(calc(var(--slide-offset, 217.5) * var(--vw) / var(--base-pc)));   /* 217.5 = slide0 中央寄せ初期値 */
+}
+
+/* -- 各スライド（w:737） -- */
+.production__slide {
+  --pc-w:     737;   /* Figma PC: slide width */
+  --pc-img-h: 491;   /* Figma PC: slide image height */
+  --pc-gap:    24;   /* Figma PC: gap between img and label (515-491) */
+
+  flex-shrink: 0;
+  width: calc(var(--pc-w) * var(--vw) / var(--base-pc));
+}
+
+.production__slide-img {
+  width: 100%;
+  height: calc(var(--pc-img-h) * var(--vw) / var(--base-pc));
+  background-color: #949494;   /* ★実画像に差し替え予定 */
+  border-radius: calc(10 * var(--vw) / var(--base-pc));
+  box-shadow: 0 0 calc(10 * var(--vw) / var(--base-pc)) 0 rgba(0, 0, 0, 0.25);
+}
+
+.production__slide-label {
+  --pc-fs: 24;   /* Figma PC: label font-size */
+
+  margin-top: calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  color: var(--color-black);
+  line-height: normal;
+  white-space: nowrap;
+}
+
+/* -- スライド間の矢印ラッパー（gap:64px、矢印ははみ出す） -- */
+.production__slider-arrow-wrap {
+  --pc-gap: 64;    /* Figma PC: slide間のgap */
+  --pc-h:  119;    /* Figma PC: arrow height */
+  --pc-t:  186;    /* Figma PC: arrow top within slider (top:186) */
+
+  flex-shrink: 0;
+  position: relative;
+  width:  calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  height: 100%;
+}
+
+.production__slider-arrow {
+  --pc-w: 145;   /* Figma PC: arrow width */
+  --pc-h: 119;   /* Figma PC: arrow height */
+
+  position: absolute;
+  left: 50%;
+  top:  calc(186 * var(--vw) / var(--base-pc));
+  transform: translateX(-50%);
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* -- ページネーションドット -- */
+.production__dots {
+  --pc-gap: 32;   /* Figma PC: gap between dots */
+  --pc-mt:  54;   /* Figma PC: margin-top below slider (603-549) */
+
+  display: flex;
+  justify-content: center;
+  gap:        calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  margin-top: calc(var(--pc-mt)  * var(--vw) / var(--base-pc));
+}
+
+.production__dot {
+  --pc-size: 52;   /* Figma PC: dot size */
+  --pc-r:    26;   /* Figma PC: border-radius */
+  --pc-fs:   24;   /* Figma PC: dot font-size */
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width:         calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  height:        calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  border-radius: calc(var(--pc-r)    * var(--vw) / var(--base-pc));
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  background-color: #ececec;
+  color: var(--color-black);
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.production__dot--active {
+  background-color: #5dc1da;
+  color: var(--color-white);
+}
+
+
+/* ============================================================
+  9. Worksセクション（制作事例）
+  Figma参照 (PC / 1366px):
+    section pt: 54px
+    card: w:1268 / py:100 / r:30 / bg:white / flex-col gap:80
+    illust: left:940 top:32 / 245×241px（絶対配置）
+    header: w:1172 / flex-col gap:80 / centered
+      heading: flex-col gap:30 / w:468
+        heading-en: 84px Montserrat Bold / gradient / uppercase
+        heading-ja: 32px Noto Bold / #1a1a1a / line-height:32px
+      desc: 20px Noto Bold / #1a1a1a / leading:32px / centered
+    carousel-viewport: w:1268 / h:397 / overflow:hidden
+      slide: w:516 img-h:344 / r:10 / gap:30
+      label: 24px Bold / mt:30 (374-344)
+    dots: flex gap:32 / each 52×52 r:26
+  Figma参照 (SP / 390px):
+    ★要Figma確認
+============================================================ */
+
+.works {
+  --pc-pt: 54;   /* Figma PC: section padding-top */
+
+  padding-top:    calc(var(--pc-pt) * var(--vw) / var(--base-pc));
+  padding-bottom: calc(80 * var(--vw) / var(--base-pc));
+}
+
+/* -- ホワイトカード -- */
+.works__card {
+  --pc-w:   1268;   /* Figma PC: カード幅 */
+  --pc-py:   100;   /* Figma PC: 上下padding */
+  --pc-r:     30;   /* Figma PC: border-radius */
+  --pc-gap:   80;   /* Figma PC: flex children gap */
+
+  position: relative;
+  width:   calc(var(--pc-w)  * var(--vw) / var(--base-pc));
+  margin:  0 auto;
+  padding: calc(var(--pc-py) * var(--vw) / var(--base-pc)) 0;
+  background-color: var(--color-white);
+  border-radius: calc(var(--pc-r)   * var(--vw) / var(--base-pc));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+}
+
+/* -- イラスト（カード右上、絶対配置） -- */
+.works__illust {
+  --pc-l: 940;   /* Figma PC: card-left からの left */
+  --pc-t:  32;   /* Figma PC: card-top からの top */
+  --pc-w: 246;   /* Figma PC: 245.721px */
+  --pc-h: 242;   /* Figma PC: 241.502px */
+
+  position: absolute;
+  left:   calc(var(--pc-l) * var(--vw) / var(--base-pc));
+  top:    calc(var(--pc-t) * var(--vw) / var(--base-pc));
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* -- 見出し + 説明テキスト（幅1172px、中央） -- */
+.works__header {
+  --pc-w:   1172;   /* Figma PC: header width */
+  --pc-gap:   80;   /* Figma PC: heading と desc の gap */
+
+  width:   calc(var(--pc-w)   * var(--vw) / var(--base-pc));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  text-align: center;
+}
+
+/* -- 見出し（flex-col gap:30、w:468） -- */
+.works__heading {
+  --pc-w:    468;   /* Figma PC: heading width */
+  --pc-gap:   30;   /* Figma PC: EN と JA の gap */
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap:   calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  width: calc(var(--pc-w)   * var(--vw) / var(--base-pc));
+}
+
+.works__heading-en {
+  --pc-fs: 84;   /* Figma PC: "Works" font-size */
+
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size: calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  text-transform: uppercase;
+  background: linear-gradient(to right, #51d3e3, #bc3593 48%, #fc679f);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;   /* Figma: テキスト実寸から計測 */
+}
+
+.works__heading-ja {
+  --pc-fs: 32;   /* Figma PC: "制作事例" font-size */
+
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height: calc(32 * var(--vw) / var(--base-pc));
+  color: var(--color-black);
+  white-space: nowrap;
+}
+
+/* -- 説明テキスト（20px / leading:32px） -- */
+.works__desc__br {
+  display: none;   /* PC: 改行なし（1行に続ける） */
+}
+
+.works__desc {
+  --pc-fs: 20;   /* Figma PC: description font-size */
+
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height: calc(32 * var(--vw) / var(--base-pc));
+  color: var(--color-black);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* -- カルーセルビューポート（カード全幅 1268px） -- */
+.works__carousel-viewport {
+  --pc-w:      1268;   /* Figma PC: カード全幅 */
+  --pc-pad-l:    30;   /* Figma PC: 左余白 30px */
+
+  /* height は設定しない → コンテンツ高さに追従（ラベルが縦クリップされないため） */
+  overflow: hidden;
+  width:        calc(var(--pc-w)     * var(--vw) / var(--base-pc));
+  padding-left: calc(var(--pc-pad-l) * var(--vw) / var(--base-pc));
+}
+
+/* -- カルーセルトラック（JS が --works-offset を更新） -- */
+.works__carousel-track {
+  --pc-gap: 30;   /* Figma PC: スライド間 gap */
+
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateX(calc(var(--works-offset, 0) * var(--vw) / var(--base-pc)));
+}
+
+/* -- 各作品スライド（w:516） -- */
+.works__work {
+  --pc-w:     516;   /* Figma PC: スライド幅 */
+  --pc-img-h: 344;   /* Figma PC: 画像高さ */
+
+  flex-shrink: 0;
+  width: calc(var(--pc-w) * var(--vw) / var(--base-pc));
+}
+
+.works__work-img {
+  width: 100%;
+  height: calc(var(--pc-img-h) * var(--vw) / var(--base-pc));
+  border-radius: calc(10 * var(--vw) / var(--base-pc));
+  overflow: hidden;
+  background-color: #949494;   /* 画像読み込み前のフォールバック */
+}
+
+.works__work-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.works__work-label {
+  --pc-fs: 24;   /* Figma PC: label font-size */
+  --pc-mt: 30;   /* Figma PC: margin-top (374-344=30px) */
+
+  margin-top: calc(var(--pc-mt) * var(--vw) / var(--base-pc));
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  color: var(--color-black);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.works__work-label__br {
+  display: none;   /* PC: 1行 / SP: display:block で改行 */
+}
+
+/* -- ページネーションドット（Production と同スタイル） -- */
+.works__dots {
+  --pc-gap: 32;   /* Figma PC: gap between dots */
+
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+}
+
+.works__dot {
+  --pc-size: 52;   /* Figma PC: dot size */
+  --pc-r:    26;   /* Figma PC: border-radius */
+  --pc-fs:   24;   /* Figma PC: dot font-size */
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width:         calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  height:        calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  border-radius: calc(var(--pc-r)    * var(--vw) / var(--base-pc));
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  background-color: #ececec;
+  color: var(--color-black);
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.works__dot--active {
+  background-color: #5dc1da;
+  color: var(--color-white);
+}
+
+
+/* ============================================================
+  10. Flowセクション（ご依頼のながれ）
+  Figma参照 (PC / 1366px):
+    section: pt:54 / px:49（1268pxカードを中央寄せ）
+    card: w:1268 / py:100 / r:30 / bg:white / flex-col gap:80
+    illust: left:88 top:37 / 202×238px（カード基準 絶対配置）
+    heading: flex-col gap:30
+      heading-en: 84px Montserrat Bold / グラデ / uppercase
+      heading-ja: 32px Noto Bold / #1a1a1a
+    steps: flex / gap≈12 / centered
+      step: w:206 / py:42 / px:16 / r:10 / bg:#ececec / flex-col gap:20
+        icon: 40×40px
+        title: 20px Bold / line-height:30px
+        desc:  14px Medium(500) / line-height:22px
+      arrow: 10.45×19px / 左向きSVGをrotate(180deg)で右向きに
+============================================================ */
+
+/* -- セクション外枠 -- */
+.flow {
+  --pc-pt: 54;
+  --pc-px: 49;
+
+  padding-top:   calc(var(--pc-pt) * var(--vw) / var(--base-pc));
+  padding-left:  calc(var(--pc-px) * var(--vw) / var(--base-pc));
+  padding-right: calc(var(--pc-px) * var(--vw) / var(--base-pc));
+}
+
+/* -- カード＋イラストのスタッキング基準 -- */
+.flow__wrap {
+  position: relative;
+}
+
+/* -- キャラクターイラスト（カード左上に重ねて絶対配置） -- */
+.flow__illust {
+  --pc-w:    202;   /* Figma PC: 202.255px */
+  --pc-h:    238;   /* Figma PC: 237.684px */
+  --pc-top:   37;   /* Figma PC: カード上端からの距離 */
+  --pc-left:  88;   /* Figma PC: カード左端からの距離 */
+
+  position: absolute;
+  top:  calc(var(--pc-top)  * var(--vw) / var(--base-pc));
+  left: calc(var(--pc-left) * var(--vw) / var(--base-pc));
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* -- 白カード -- */
+.flow__card {
+  --pc-w:  1268;
+  --pc-py:  100;
+  --pc-br:   30;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap:           calc(80           * var(--vw) / var(--base-pc));
+  width:         calc(var(--pc-w)  * var(--vw) / var(--base-pc));
+  padding-top:   calc(var(--pc-py) * var(--vw) / var(--base-pc));
+  padding-bottom: calc(var(--pc-py) * var(--vw) / var(--base-pc));
+  background:    var(--color-white);
+  border-radius: calc(var(--pc-br) * var(--vw) / var(--base-pc));
+}
+
+/* -- 見出しブロック -- */
+.flow__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(30 * var(--vw) / var(--base-pc));
+}
+
+.flow__heading-en {
+  --pc-fs: 84;
+
+  font-family:   var(--font-en);
+  font-weight:   700;
+  font-size:     calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height:   1;
+  text-transform: uppercase;
+  background:    linear-gradient(to right, #51d3e3, #bc3593 48.078%, #fc679f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.flow__heading-ja {
+  --pc-fs: 32;
+
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height: 1;
+  color:       var(--color-black);
+}
+
+/* -- ステップ横並び -- */
+.flow__steps {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--vw) / var(--base-pc));   /* ≈ (35-10.45)/2 */
+}
+
+/* -- ステップカード -- */
+.flow__step {
+  --pc-w:   206;
+  --pc-py:   42;
+  --pc-px:   16;   /* (206-174)/2 = 16px: 内側テキスト幅 174px */
+  --pc-gap:  20;
+  --pc-br:   10;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;      /* 最も高いカードに合わせて揃える */
+  justify-content: center;
+  gap:           calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  width:         calc(var(--pc-w)   * var(--vw) / var(--base-pc));
+  padding-top:   calc(var(--pc-py)  * var(--vw) / var(--base-pc));
+  padding-bottom: calc(var(--pc-py) * var(--vw) / var(--base-pc));
+  padding-left:  calc(var(--pc-px)  * var(--vw) / var(--base-pc));
+  padding-right: calc(var(--pc-px)  * var(--vw) / var(--base-pc));
+  background:    #ececec;
+  border-radius: calc(var(--pc-br)  * var(--vw) / var(--base-pc));
+}
+
+/* -- アイコン -- */
+.flow__step-icon {
+  --pc-size: 40;
+
+  width:  calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* -- PC専用改行（SP非表示） -- */
+.flow__br-pc {
+  display: block;   /* PC: 改行として機能（brのデフォルト動作） */
+}
+
+/* -- タイトル -- */
+.flow__step-title {
+  --pc-fs: 20;
+  --pc-lh: 30;
+
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height: calc(var(--pc-lh) * var(--vw) / var(--base-pc));
+  color:       var(--color-black);
+  text-align:  center;
+}
+
+/* -- 説明文 -- */
+.flow__step-desc {
+  --pc-fs: 14;
+  --pc-lh: 22;
+
+  font-family: var(--font-ja);
+  font-weight: 500;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height: calc(var(--pc-lh) * var(--vw) / var(--base-pc));
+  color:       var(--color-black);
+  text-align:  center;
+}
+
+/* -- タイトル+説明ラッパー（PC: 子要素をそのまま縦積み） -- */
+.flow__step-text {
+  display: contents;   /* PC: ラッパーを透過させてflexアイテムとして子要素を直接並べる */
+}
+
+/* -- ステップ間矢印（SVGは左向き → rotate(180deg)で右向き） -- */
+.flow__arrow {
+  --pc-w: 11;   /* 10.45px */
+  --pc-h: 19;   /* 18.963px */
+
+  flex-shrink: 0;
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  transform: rotate(180deg);
+}
+
+/* ============================================================
+  11. FAQセクション
+  Figma参照 (PC / 1366px):
+    section: pt:34 / px:49
+    card: mt:21 / w:1268 / py:100 / r:30 / bg:white / gap:80
+    illust: left:978 top:0(グリッド基準) / 187×295px
+    heading: FAQ 84px gradient / よくあるご質問 32px
+    list: w:1176 / gap:20
+    item: px:60 / py:50 / r:30 / bg:#ececec / gap:24
+      q-section: gap:16
+        q-row: flex / gap:9
+          badge: 35×35 / #5DC1DA 円 / Q 18px Montserrat Medium white
+          question: 24px Bold Noto / #1a1a1a
+        divider: 1px #CACACA
+      answer: 16px Medium(500) Noto / lh:24 / tracking:0.48px
+============================================================ */
+
+/* -- セクション外枠 -- */
+.faq {
+  --pc-pt: 34;
+  --pc-px: 49;
+
+  padding-top:   calc(var(--pc-pt) * var(--vw) / var(--base-pc));
+  padding-left:  calc(var(--pc-px) * var(--vw) / var(--base-pc));
+  padding-right: calc(var(--pc-px) * var(--vw) / var(--base-pc));
+}
+
+/* -- カード＋イラストのスタッキング基準 -- */
+.faq__wrap {
+  position: relative;
+}
+
+/* -- キャラクターイラスト（カード右上に重ねて絶対配置） -- */
+.faq__illust {
+  --pc-w:    187;   /* Figma PC: 187.177px */
+  --pc-h:    295;   /* Figma PC: 295.01px */
+  --pc-left: 978;   /* Figma PC: グリッド左端から ml:978px */
+
+  position: absolute;
+  top:  0;
+  left: calc(var(--pc-left) * var(--vw) / var(--base-pc));
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* -- 白カード（mt:21px でイラストと縦オフセット） -- */
+.faq__card {
+  --pc-w:  1268;
+  --pc-mt:   21;
+  --pc-py:  100;
+  --pc-br:   30;
+
+  margin-top:     calc(var(--pc-mt) * var(--vw) / var(--base-pc));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap:            calc(80           * var(--vw) / var(--base-pc));
+  width:          calc(var(--pc-w)  * var(--vw) / var(--base-pc));
+  padding-top:    calc(var(--pc-py) * var(--vw) / var(--base-pc));
+  padding-bottom: calc(var(--pc-py) * var(--vw) / var(--base-pc));
+  background:     var(--color-white);
+  border-radius:  calc(var(--pc-br) * var(--vw) / var(--base-pc));
+}
+
+/* -- 見出しブロック（Flowと共通パターン） -- */
+.faq__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(30 * var(--vw) / var(--base-pc));
+}
+
+.faq__heading-en {
+  --pc-fs: 84;
+
+  font-family:     var(--font-en);
+  font-weight:     700;
+  font-size:       calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height:     1;
+  text-transform:  uppercase;
+  background:      linear-gradient(to right, #51d3e3, #bc3593 48.078%, #fc679f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color:           transparent;
+}
+
+.faq__heading-ja {
+  --pc-fs: 32;
+
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height: 1;
+  color:       var(--color-black);
+}
+
+/* -- FAQ リスト（w:1176px centered） -- */
+.faq__list {
+  --pc-w: 1176;
+
+  display: flex;
+  flex-direction: column;
+  gap:   calc(20          * var(--vw) / var(--base-pc));
+  width: calc(var(--pc-w) * var(--vw) / var(--base-pc));
+}
+
+/* -- FAQ アイテム（グレーカード） -- */
+.faq__item {
+  --pc-px: 60;
+  --pc-py: 50;
+  --pc-br: 30;
+
+  display: flex;
+  flex-direction: column;
+  gap:            calc(24           * var(--vw) / var(--base-pc));
+  padding-top:    calc(var(--pc-py) * var(--vw) / var(--base-pc));
+  padding-bottom: calc(var(--pc-py) * var(--vw) / var(--base-pc));
+  padding-left:   calc(var(--pc-px) * var(--vw) / var(--base-pc));
+  padding-right:  calc(var(--pc-px) * var(--vw) / var(--base-pc));
+  background:     #ececec;
+  border-radius:  calc(var(--pc-br) * var(--vw) / var(--base-pc));
+}
+
+/* -- Q 行ブロック（バッジ + 質問 + 区切り線） -- */
+.faq__q-section {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--vw) / var(--base-pc));
+}
+
+.faq__q-row {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--vw) / var(--base-pc));
+}
+
+/* -- Q バッジ（#5DC1DA 円 / CSS で実装） -- */
+.faq__badge {
+  --pc-size: 35;
+  --pc-fs:   18;
+
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width:         calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  height:        calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  border-radius: 50%;
+  background:    #5dc1da;
+  font-family:   var(--font-en);
+  font-weight:   500;
+  font-size:     calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  color:         var(--color-white);
+  text-transform: uppercase;
+  line-height:   1;
+}
+
+/* -- 質問テキスト -- */
+.faq__question {
+  --pc-fs: 24;
+
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height: normal;
+  color:       var(--color-black);
+}
+
+/* -- 区切り線（#CACACA / CSS で実装） -- */
+.faq__divider {
+  width:      100%;
+  height:     1px;
+  background: #cacaca;
+  flex-shrink: 0;
+}
+
+/* -- 回答テキスト -- */
+.faq__answer {
+  --pc-fs: 16;
+  --pc-lh: 24;
+  --pc-ls: 0.48;
+
+  font-family:     var(--font-ja);
+  font-weight:     500;
+  font-size:       calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height:     calc(var(--pc-lh) * var(--vw) / var(--base-pc));
+  letter-spacing:  calc(var(--pc-ls) * var(--vw) / var(--base-pc));
+  color:           var(--color-black);
+}
+
+/* ============================================================
+  12. CTAセクション
+  Figma参照 (PC / 1366px):
+    section: w:full / pt:170 / pb:90
+    bg: linear-gradient(to bottom, rgba(26,26,26,0), #1a1a1a 62.982%)
+    inner: w:780 / centered / flex-col / gap:42
+      top: gap:50 / items-center / w:full
+        headline: 52px Noto Black(900) / gradient / lh:70 / drop-shadow
+        btn: w:420 / h:76 / br:50px pill / gradient / flex items-center
+          mail icon: 20×15px
+          text: 20px Bold Noto / white / tracking:0.6px
+      contact: w:309 / gap:24 / items-center
+        phone-block: gap:24 / items-center
+          label: 20px Bold Noto / white / tracking:0.6px / lh:30
+          phone-row: flex / gap:7 / items-center
+            icon: 25×25px
+            number: 35px SemiBold(600) Montserrat / white / tracking:1.75px
+        hours: 16px Medium(500) Noto / white / tracking:0.48px / lh:30
+============================================================ */
+
+/* -- セクション外枠（暗いグラデーション背景） -- */
+.cta {
+  --pc-pt: 170;
+  --pc-pb:  90;
+
+  width: 100%;
+  padding-top:    calc(var(--pc-pt) * var(--vw) / var(--base-pc));
+  padding-bottom: calc(var(--pc-pb) * var(--vw) / var(--base-pc));
+  background: linear-gradient(
+    to bottom,
+    rgba(26, 26, 26, 0) 0%,
+    #1a1a1a 62.982%
+  );
+}
+
+/* -- コンテンツ中央寄せラッパー（w:780px） -- */
+.cta__inner {
+  --pc-w: 780;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap:   calc(42          * var(--vw) / var(--base-pc));
+  width: calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  margin: 0 auto;
+}
+
+/* -- 上部ブロック（見出し + ボタン） -- */
+.cta__top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap:   calc(50 * var(--vw) / var(--base-pc));
+  width: 100%;
+}
+
+/* -- SP用改行span（PC非表示） -- */
+.cta__headline__br {
+  display: none;
+}
+
+/* -- メインキャッチコピー -- */
+.cta__headline {
+  --pc-fs: 52;
+  --pc-lh: 70;
+
+  font-family: var(--font-ja);
+  font-weight: 900;
+  font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height: calc(var(--pc-lh) * var(--vw) / var(--base-pc));
+  text-align:  center;
+  background:  linear-gradient(to right, #51d3e3, #bc3593 48.078%, #fc679f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0px 0px 10px rgba(0, 0, 0, 0.6));
+}
+
+/* -- CTAボタン（グラデーション pill） -- */
+.cta__btn {
+  --pc-w:  420;
+  --pc-h:   76;
+  --pc-br:  50;
+  --pc-gap:  8;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap:           calc(var(--pc-gap) * var(--vw) / var(--base-pc));
+  width:         calc(var(--pc-w)   * var(--vw) / var(--base-pc));
+  height:        calc(var(--pc-h)   * var(--vw) / var(--base-pc));
+  border: 1px solid transparent;
+  border-radius: calc(var(--pc-br)  * var(--vw) / var(--base-pc));
+  background:    linear-gradient(to right, #51d3e3, #bc3593 48.078%, #fc679f);
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.cta__btn:hover {
+  background: transparent;
+  border-color: var(--color-white);
+}
+
+.cta__btn-icon {
+  --pc-w: 20;
+  --pc-h: 15;
+
+  flex-shrink: 0;
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-h) * var(--vw) / var(--base-pc));
+}
+
+.cta__btn-text {
+  --pc-fs: 20;
+  --pc-ls: 0.6;
+
+  font-family:    var(--font-ja);
+  font-weight:    700;
+  font-size:      calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  letter-spacing: calc(var(--pc-ls) * var(--vw) / var(--base-pc));
+  line-height:    1;
+  color:          var(--color-white);
+  white-space:    nowrap;
+}
+
+/* -- 電話お問い合わせブロック -- */
+.cta__contact {
+  --pc-w: 309;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap:   calc(24          * var(--vw) / var(--base-pc));
+  width: calc(var(--pc-w) * var(--vw) / var(--base-pc));
+}
+
+.cta__phone-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap:   calc(24 * var(--vw) / var(--base-pc));
+  width: 100%;
+}
+
+.cta__phone-label {
+  --pc-fs: 20;
+  --pc-lh: 30;
+  --pc-ls: 0.6;
+
+  font-family:    var(--font-ja);
+  font-weight:    700;
+  font-size:      calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height:    calc(var(--pc-lh) * var(--vw) / var(--base-pc));
+  letter-spacing: calc(var(--pc-ls) * var(--vw) / var(--base-pc));
+  color:          var(--color-white);
+  text-align:     center;
+}
+
+.cta__phone-row {
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--vw) / var(--base-pc));
+}
+
+.cta__phone-icon {
+  --pc-size: 25;
+
+  flex-shrink: 0;
+  width:  calc(var(--pc-size) * var(--vw) / var(--base-pc));
+  height: calc(var(--pc-size) * var(--vw) / var(--base-pc));
+}
+
+.cta__phone-number {
+  --pc-fs: 35;
+  --pc-ls: 1.75;
+
+  font-family:    var(--font-en);
+  font-weight:    600;
+  font-size:      calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  letter-spacing: calc(var(--pc-ls) * var(--vw) / var(--base-pc));
+  line-height:    1;
+  color:          var(--color-white);
+  text-decoration: none;
+  white-space:    nowrap;
+}
+
+.cta__phone-hours {
+  --pc-fs: 16;
+  --pc-lh: 30;
+  --pc-ls: 0.48;
+
+  font-family:    var(--font-ja);
+  font-weight:    500;
+  font-size:      calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  line-height:    calc(var(--pc-lh) * var(--vw) / var(--base-pc));
+  letter-spacing: calc(var(--pc-ls) * var(--vw) / var(--base-pc));
+  color:          var(--color-white);
+  text-align:     center;
+}
+
+/* ============================================================
+  13. フッター
+  Figma参照 (PC / 1366px):
+    bg: #424242 / py:19 / pl:128 / pr:121
+    inner: w:1117 / flex / items-center / justify-between
+      logo: w:96 / h:57.571px
+      right: flex-col / gap:23 / items-end / w:282
+        nav: flex / gap:48 / items-center / 16px Bold Noto / white / underline
+        copyright: 14px Regular(400) Noto / white / tracking:0.42px
+============================================================ */
+
+.site-footer {
+  --pc-py:  19;
+  --pc-pl: 128;
+  --pc-pr: 121;
+
+  background:     var(--color-footer);   /* #424242 */
+  padding-top:    calc(var(--pc-py) * var(--vw) / var(--base-pc));
+  padding-bottom: calc(var(--pc-py) * var(--vw) / var(--base-pc));
+  padding-left:   calc(var(--pc-pl) * var(--vw) / var(--base-pc));
+  padding-right:  calc(var(--pc-pr) * var(--vw) / var(--base-pc));
+}
+
+/* -- 内側レイアウト（ロゴ ←→ 右ブロック） -- */
+.footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* -- ロゴ -- */
+.footer__logo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.footer__logo-img {
+  --pc-w: 96;
+
+  width:  calc(var(--pc-w) * var(--vw) / var(--base-pc));
+  height: auto;
+  display: block;
+}
+
+/* -- 右ブロック（ナビ + コピーライト） -- */
+.footer__right {
+  --pc-w: 282;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap:   calc(23          * var(--vw) / var(--base-pc));
+  width: calc(var(--pc-w) * var(--vw) / var(--base-pc));
+}
+
+/* -- フッターナビ -- */
+.footer__nav {
+  display: flex;
+  align-items: center;
+  gap: calc(48 * var(--vw) / var(--base-pc));
+}
+
+.footer__nav-link {
+  --pc-fs: 16;
+  --pc-ls: 0.48;
+
+  font-family:    var(--font-ja);
+  font-weight:    700;
+  font-size:      calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  letter-spacing: calc(var(--pc-ls) * var(--vw) / var(--base-pc));
+  line-height:    normal;
+  color:          var(--color-white);
+  text-decoration: underline;
+  white-space:    nowrap;
+}
+
+.footer__nav-link:hover {
+  opacity: 0.75;
+}
+
+/* -- コピーライト -- */
+.footer__copyright {
+  --pc-fs: 14;
+  --pc-ls: 0.42;
+
+  font-family:    var(--font-ja);
+  font-weight:    400;
+  font-size:      calc(var(--pc-fs) * var(--vw) / var(--base-pc));
+  letter-spacing: calc(var(--pc-ls) * var(--vw) / var(--base-pc));
+  line-height:    normal;
+  color:          var(--color-white);
+  white-space:    nowrap;
+}
+
+/* ============================================================
+  6. SP レスポンシブ（max-width: 1024px）
+============================================================ */
+@media (max-width: 1024px) {
+
+  /* -- ヘッダー -- */
+  /* Figma参照 (SP / 390px): height:60px / logo:64×38px / CTA:118×40px / hamburger:60px幅 */
+  .site-header {
+    height: calc(var(--sp-h) * 100vw / var(--base-sp));
+    border-radius: 0;
+  }
+
+  .header-inner {
+    --sp-pad-l: 16;   /* Figma SP: ロゴ left 4.1% × 390 = 16px */
+    --sp-pad-r: 0;    /* Figma SP: ハンバーガーは右端まで */
+    padding-left:  calc(var(--sp-pad-l) * 100vw / var(--base-sp));
+    padding-right: calc(var(--sp-pad-r) * 100vw / var(--base-sp));
+  }
+
+  .header-logo__img {
+    --sp-logo-w: 64;   /* Figma SP: ロゴ幅 */
+    --sp-logo-h: 38;   /* Figma SP: ロゴ高さ */
+    width:  calc(var(--sp-logo-w) * 100vw / var(--base-sp));
+    height: calc(var(--sp-logo-h) * 100vw / var(--base-sp));
+  }
+
+  /* -- SP CTAボタン -- */
+  /* Figma SP: 幅118px / 高さ40px / font:16px / tracking:0.48px / 黒背景・白文字 */
+  .header-cta-sp {
+    --sp-cta-w:    118;   /* Figma SP: CTA 幅 */
+    --sp-cta-h:     40;   /* Figma SP: CTA 高さ */
+    --sp-cta-font:  16;   /* Figma SP: CTA フォントサイズ */
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-left: auto;   /* ロゴとの間をフレキシブルに空ける */
+    width:  calc(var(--sp-cta-w)    * 100vw / var(--base-sp));
+    height: calc(var(--sp-cta-h)    * 100vw / var(--base-sp));
+    background-color: var(--color-black);
+    border-radius: 50px;
+    color: var(--color-white);
+    font-family: var(--font-ja);
+    font-weight: 700;
+    font-size: calc(var(--sp-cta-font) * 100vw / var(--base-sp));
+    letter-spacing: 0.48px;   /* Figma SP: tracking 0.48px（固定値）*/
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .header-cta-sp:hover {
+    background-color: var(--color-white);
+    color: var(--color-black);
+    outline: 1px solid var(--color-black);
+  }
+
+  /* -- MV --
+    Figma参照 (SP / 390px):
+      外側: px-24px, pb-64px / 内側幅: 342px
+      bg(Vector1): left=24 top=0 / 342×295px / mb-(-255px)でコンテンツ開始y=40
+      title:    top=40  left=24 / width=300 / font=30px lh=44px（3行=132px）
+      subtitle: top=202 left=24 / font=16px lh=24px（2行=48px）
+      carousel: top=280 left=24 / 342×162px / center:238×162 left-small:144×99 right-small:144×99
+      CTA:      top=502 left=24 / 342×60px / font=16px tracking=0.48px / shadow:0 32 20 -12
+      MV height: 626px
+  */
+  .mv {
+    height: calc(626 * 100vw / var(--base-sp));
+    padding-bottom: 0;
+    overflow: visible;
+  }
+
+  /* PC背景は SP で非表示、SP専用背景を表示 */
+  .mv__bg {
+    display: none;
+  }
+
+  .mv__bg-sp {
+    --sp-x:    24;   /* Figma SP: 左パディング内 */
+    --sp-w:   342;   /* Figma SP: 390 - 24×2 */
+    --sp-bg-h: 295;  /* Figma SP: bg高さ */
+
+    display: block;
+    position: absolute;
+    top: 0;
+    left:   calc(var(--sp-x)    * 100vw / var(--base-sp));
+    width:  calc(var(--sp-w)    * 100vw / var(--base-sp));
+    height: calc(var(--sp-bg-h) * 100vw / var(--base-sp));
+    pointer-events: none;
+  }
+
+  .mv__title {
+    --sp-x:    45;   /* Figma SP: (390 - 300) / 2 = 45px → 300pxブロックを中央配置 */
+    --sp-y:    40;   /* Figma SP: bg(295) + mb(-255) = 40px オフセット */
+    --sp-font: 30;   /* Figma SP: 30px */
+    --sp-lh:   44;   /* Figma SP: lh 44px */
+
+    top:         calc(var(--sp-y)    * 100vw / var(--base-sp));
+    left:        calc(var(--sp-x)    * 100vw / var(--base-sp));
+    font-size:   calc(var(--sp-font) * 100vw / var(--base-sp));
+    line-height: calc(var(--sp-lh)   * 100vw / var(--base-sp));
+    width:       calc(300            * 100vw / var(--base-sp));   /* Figma SP: w-300px */
+    white-space: normal;
+    text-align:  center;
+  }
+
+  .mv__text {
+    --sp-x:    45;    /* Figma SP: 300pxブロック中央配置に合わせる */
+    --sp-y:   202;    /* Figma SP: 40 + 132(title 3行×44) + 30(gap) = 202 */
+    --sp-font: 16;    /* Figma SP: 16px */
+    --sp-lh:   24;    /* Figma SP: lh 24px */
+
+    top:         calc(var(--sp-y)    * 100vw / var(--base-sp));
+    left:        calc(var(--sp-x)    * 100vw / var(--base-sp));
+    width:       calc(300            * 100vw / var(--base-sp));   /* タイトルと同幅 */
+    font-size:   calc(var(--sp-font) * 100vw / var(--base-sp));
+    line-height: calc(var(--sp-lh)   * 100vw / var(--base-sp));
+    white-space: normal;
+    text-align:  center;
+  }
+
+  .mv__cta {
+    --sp-x:    24;   /* Figma SP: 左パディング */
+    --sp-y:   502;   /* Figma SP: 280(carousel top) + 162(carousel h) + 60(gap) = 502 */
+    --sp-w:   342;   /* Figma SP: コンテンツ全幅 */
+    --sp-h:    60;   /* Figma SP: 高さ 60px */
+    --sp-font: 16;   /* Figma SP: フォント 16px */
+
+    top:         calc(var(--sp-y)    * 100vw / var(--base-sp));
+    left:        calc(var(--sp-x)    * 100vw / var(--base-sp));
+    width:       calc(var(--sp-w)    * 100vw / var(--base-sp));
+    height:      calc(var(--sp-h)    * 100vw / var(--base-sp));
+    font-size:   calc(var(--sp-font) * 100vw / var(--base-sp));
+    letter-spacing: 0.48px;   /* Figma SP: tracking 0.48px（固定値）*/
+    box-shadow: 0 calc(32 * 100vw / var(--base-sp)) calc(20 * 100vw / var(--base-sp)) calc(-12 * 100vw / var(--base-sp)) rgba(0, 0, 0, 0.25);
+  }
+
+  .mv__cta-icon {
+    --sp-icon-w: 17;   /* Figma SP: 16.794px → 17 */
+    --sp-icon-h: 13;   /* Figma SP: 12.667px → 13 */
+
+    width:  calc(var(--sp-icon-w) * 100vw / var(--base-sp));
+    height: calc(var(--sp-icon-h) * 100vw / var(--base-sp));
+  }
+
+  /* SP: カルーセルエリア
+     Figma: top=280(202+48+30) / left=24 / 342×162px
+     3枚すべて表示: center=大(238×162) / left-small=小左(144×99) / right-small=小右(144×99)
+  */
+  .mv__images {
+    --sp-x:   24;    /* Figma SP: 左パディング */
+    --sp-y:  280;    /* Figma SP: 202(subtitle top) + 48(subtitle 2行×24lh) + 30(gap) */
+    --sp-w:  342;    /* Figma SP: コンテンツ全幅 */
+    --sp-h:  162;    /* Figma SP: center image高さ */
+
+    top:    calc(var(--sp-y) * 100vw / var(--base-sp));
+    left:   calc(var(--sp-x) * 100vw / var(--base-sp));
+    width:  calc(var(--sp-w) * 100vw / var(--base-sp));
+    height: calc(var(--sp-h) * 100vw / var(--base-sp));
+  }
+
+  /*
+    SP: 3枚同時表示カルーセル
+    center: 中央大画像 238×162px (left=52, top=0)
+    left:   左小画像   144×99px  (left=0,  top=32)
+    right:  右小画像   144×99px  (left=198, top=32)
+    位置・サイズは CSS transition でアニメーション
+  */
+  .mv__carousel-item {
+    transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+                top  0.6s cubic-bezier(0.4, 0, 0.2, 1),
+                width  0.6s cubic-bezier(0.4, 0, 0.2, 1),
+                height 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.6s;
+    opacity: 1;   /* SP は全枚常時表示 */
+    z-index: 1;
+  }
+
+  .mv__carousel-item--center {
+    left:   calc(52  * 100vw / var(--base-sp));   /* Figma SP: ml 51.98px */
+    top:    0;
+    width:  calc(238 * 100vw / var(--base-sp));   /* Figma SP: 237.623px */
+    height: calc(162 * 100vw / var(--base-sp));   /* Figma SP: 162.152px */
+    z-index: 2;
+    box-shadow: 0 calc(32 * 100vw / var(--base-sp)) calc(20 * 100vw / var(--base-sp)) calc(-12 * 100vw / var(--base-sp)) rgba(0, 0, 0, 0.25);
+  }
+
+  .mv__carousel-item--left {
+    left:   0;
+    top:    calc(32 * 100vw / var(--base-sp));   /* Figma SP: mt 31.99px */
+    width:  calc(144 * 100vw / var(--base-sp));  /* Figma SP: 144.345px */
+    height: calc(99  * 100vw / var(--base-sp));  /* Figma SP: 98.5px */
+    z-index: 1;
+    box-shadow: 0 calc(32 * 100vw / var(--base-sp)) calc(20 * 100vw / var(--base-sp)) calc(-12 * 100vw / var(--base-sp)) rgba(0, 0, 0, 0.25);
+  }
+
+  .mv__carousel-item--right {
+    left:   calc(198 * 100vw / var(--base-sp));  /* Figma SP: ml 197.66px */
+    top:    calc(32  * 100vw / var(--base-sp));  /* Figma SP: mt 31.99px */
+    width:  calc(144 * 100vw / var(--base-sp));  /* Figma SP: 144.345px */
+    height: calc(99  * 100vw / var(--base-sp));  /* Figma SP: 98.5px */
+    z-index: 1;
+    box-shadow: 0 calc(32 * 100vw / var(--base-sp)) calc(20 * 100vw / var(--base-sp)) calc(-12 * 100vw / var(--base-sp)) rgba(0, 0, 0, 0.25);
+  }
+
+  /* PC ナビ・CTA は SP で非表示 */
+  .header-nav,
+  .header-cta {
+    display: none;
+  }
+
+  /* -- ハンバーガーボタン -- */
+  /* Figma SP: 右端60px幅の領域。CTAがmargin-left:autoで右寄せするため margin-left不要 */
+  .header-hamburger {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-left: 0;
+    width: 60px;   /* Figma SP: ハンバーガー領域幅 15.38% × 390 = 60px */
+    height: 44px;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .header-hamburger__bar {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background-color: var(--color-black);
+    border-radius: 2px;
+    transition: transform 0.3s, opacity 0.3s;
+  }
+
+  /* ハンバーガー → ✕ アニメーション */
+  .site-header.is-open .header-hamburger__bar:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+  }
+  .site-header.is-open .header-hamburger__bar:nth-child(2) {
+    opacity: 0;
+  }
+  .site-header.is-open .header-hamburger__bar:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+
+  /* ============================================================
+    7-SP. お悩みセクション（SP）
+    Figma参照 (SP / 390px):
+      section: pt=64 pb=50 px=24
+      card: 342×1063.11px 固定 / V字底面SVG（concern-card-sp.svg）
+        V字: 角丸r=10 / shoulder=y1007.53 / V先端=y1063 / 深さ≈55.6px
+      content: position=absolute / left=24 top=64 w=294 / gap=30
+      header: gap=30 / banner gap=30 title
+      banner: full-w py=20 / gradient #51d3e3→#bc3593→#fc679f / rounded=50 / text=20px white
+      title: 32px Bold lh=42px 2行 center / こんなお悩み↩ありませんか？
+      items: gap=20 / item py=20 px=18 gap=10 / br=tl20 tr20 br20 bl0
+      icon: 24×24 / text: 20px Bold lh=30px w=220
+  ============================================================ */
+  .concern {
+    padding-top: calc(64 * 100vw / var(--base-sp));
+    padding-bottom: calc(50 * 100vw / var(--base-sp));
+    padding-left: calc(24 * 100vw / var(--base-sp));
+    padding-right: calc(24 * 100vw / var(--base-sp));
+  }
+
+  /* sp_concern-card.svg を自然なアスペクト比でレンダリングしカード高さを決定 */
+  .concern__card {
+    position: relative;
+    width: 100%;
+    height: auto;
+  }
+
+  .concern__card-bg {
+    display: none;
+  }
+
+  /* SP: sp_concern-card.svg を幅100%・高さautoで展開 → カード高さの基準 */
+  .concern__card-bg-sp {
+    display: block;
+    position: static;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+
+  /* コンテンツはSVG上に絶対配置でオーバーレイ */
+  .concern__content {
+    position: absolute;
+    left:  calc(24 * 100vw / var(--base-sp));
+    top:   calc(64 * 100vw / var(--base-sp));
+    width: calc(294 * 100vw / var(--base-sp));
+    gap:   calc(30 * 100vw / var(--base-sp));
+  }
+
+  .concern__header {
+    width: 100%;
+    align-items: center;
+    gap: calc(30 * 100vw / var(--base-sp));
+  }
+
+  .concern__banner {
+    width: 100%;
+    height: auto;
+    border-radius: calc(50 * 100vw / var(--base-sp));
+    padding-top:    calc(20 * 100vw / var(--base-sp));
+    padding-bottom: calc(20 * 100vw / var(--base-sp));
+    padding-left:   calc(14 * 100vw / var(--base-sp));
+    padding-right:  calc(14 * 100vw / var(--base-sp));
+  }
+
+  .concern__banner-text {
+    font-size: calc(20 * 100vw / var(--base-sp));
+  }
+
+  .concern__title {
+    font-size: calc(32 * 100vw / var(--base-sp));
+    line-height: calc(42 * 100vw / var(--base-sp));
+    text-align: center;
+    white-space: normal;
+  }
+
+  .concern__title-break {
+    display: block;
+  }
+
+  .concern__illust {
+    display: none;
+  }
+
+  .concern__items-wrapper {
+    width: 100%;
+    height: auto;
+  }
+
+  .concern__list {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: calc(20 * 100vw / var(--base-sp));
+  }
+
+  .concern__item {
+    position: static;
+    height: auto;
+    padding: calc(20 * 100vw / var(--base-sp)) calc(18 * 100vw / var(--base-sp));
+    gap: calc(10 * 100vw / var(--base-sp));
+    white-space: normal;
+    border-radius: calc(20 * 100vw / var(--base-sp))
+                   calc(20 * 100vw / var(--base-sp))
+                   calc(20 * 100vw / var(--base-sp))
+                   0;
+  }
+
+  .concern__item-icon {
+    width:  calc(24 * 100vw / var(--base-sp));
+    height: calc(24 * 100vw / var(--base-sp));
+    flex-shrink: 0;
+  }
+
+  .concern__item-text {
+    font-size: calc(20 * 100vw / var(--base-sp));
+    line-height: calc(30 * 100vw / var(--base-sp));
+    width: calc(220 * 100vw / var(--base-sp));
+  }
+
+  /* ============================================================
+    8-SP. Productionセクション（SP）
+    Figma参照 (SP / 390px):
+      section: px-24 pb-40 / catch上部余白込みpt-156(catch92+gap64)
+      catch: top=0 / 32px Bold / lh=46px / 2行 / text-align:center / w=342
+      card: w=100% r=10px py=64
+      inner: w=100% gap=0（各要素がmargin-bottomで制御）
+      heading: gap=24px / Production=30px / ja=24px lh=34px 3行
+        → margin-bottom:42px(heading→cards) / cards margin-bottom:27px(cards→slider)
+      feature-sp cards: flex-col gap-20px w-294px
+      slider-viewport: w=318px h=252px
+      slide: w=294px / img mt=12px h=197px / label mt=18px font=20px
+      track: gap=24px / step=318px / transform uses base-sp
+      dots: gap=21px mt=38px / 34×34px r=26px font=20px
+  ============================================================ */
+
+  /* -- セクション全体 -- */
+  .production {
+    padding-top:   calc(156 * 100vw / var(--base-sp));   /* catch(92) + gap(64) */
+    padding-bottom: calc(40 * 100vw / var(--base-sp));
+    padding-left:   calc(24 * 100vw / var(--base-sp));
+    padding-right:  calc(24 * 100vw / var(--base-sp));
+  }
+
+  /* -- キャッチコピー -- */
+  /* Figma SP: top=0 / 32px Bold white / lh=46px / 2行 / center */
+  .production__catch {
+    top:        0;
+    left:       50%;
+    transform:  translateX(-50%);
+    font-size:  calc(32 * 100vw / var(--base-sp));
+    line-height: calc(46 * 100vw / var(--base-sp));
+    text-shadow: 0 0 calc(20 * 100vw / var(--base-sp)) black;
+    white-space: normal;
+    text-align: center;
+    width: calc(342 * 100vw / var(--base-sp));
+  }
+
+  /* SP: 改行用スパンを block にして行を分割 */
+  .production__catch-break {
+    display: block;
+  }
+
+  .production__catch-comma {
+    letter-spacing: calc(-13.76 * 100vw / var(--base-sp));   /* Figma SP: tracking-[-13.76px] */
+  }
+
+  /* -- イラスト: SP では非表示 -- */
+  .production__illust {
+    display: none;
+  }
+
+  /* -- ホワイトカード -- */
+  /* Figma SP: w=100%(342px) / py=64px / rounded=10px */
+  .production__card {
+    width:          100%;
+    margin:         0;
+    padding-top:    calc(64 * 100vw / var(--base-sp));
+    padding-bottom: calc(64 * 100vw / var(--base-sp));
+    border-radius:  calc(10 * 100vw / var(--base-sp));
+  }
+
+  /* -- カード内コンテンツ -- */
+  /* gap=0（各要素のmargin-bottomで制御）/ Figma: 148:1296 gap=38 */
+  .production__inner {
+    width: 100%;
+    gap:   0;
+  }
+
+  /* -- 見出し -- */
+  /* Figma SP: gap=24px / heading → features gap=42px(margin-bottom) */
+  .production__heading {
+    width:         100%;
+    gap:           calc(24 * 100vw / var(--base-sp));
+    margin-bottom: calc(42 * 100vw / var(--base-sp));   /* → feature cards まで 42px */
+  }
+
+  .production__heading-en {
+    font-size: calc(30 * 100vw / var(--base-sp));   /* Figma SP: 30px */
+  }
+
+  /* Figma SP: 24px / lh=34px / 3行（アドップの / 展示会タペストリー・ / パネル制作） */
+  .production__heading-ja {
+    font-size:   calc(24 * 100vw / var(--base-sp));
+    line-height: calc(34 * 100vw / var(--base-sp));
+    white-space: normal;
+  }
+
+  .production__heading-ja__br {
+    display: block;   /* SP: 改行として機能 */
+  }
+
+  /* -- PC 特徴カード: SP では非表示 -- */
+  .production__features {
+    display: none;
+  }
+
+  /* -- SP 特徴カード: 表示 & gap -- */
+  /* Figma SP: flex-col gap=20px / w=294px / margin-bottom=27px(→slider) */
+  .production__features-sp {
+    display:       flex;
+    flex-direction: column;
+    gap:           calc(20 * 100vw / var(--base-sp));
+    width:         calc(294 * 100vw / var(--base-sp));
+    margin-bottom: calc(27 * 100vw / var(--base-sp));   /* → slider まで 27px */
+  }
+
+  /* -- スライダービューポート -- */
+  /* Figma SP: w=318px h=252px */
+  .production__slider-viewport {
+    width:  calc(318 * 100vw / var(--base-sp));
+    height: calc(252 * 100vw / var(--base-sp));
+    margin: 0 auto;
+  }
+
+  /* -- スライダートラック: SP用 base-sp スケール & gap -- */
+  .production__slider-track {
+    gap: calc(24 * 100vw / var(--base-sp));   /* Figma SP: slide step=318 = slide-w(294)+gap(24) */
+    transform: translateX(calc(var(--slide-offset, 12) * 100vw / var(--base-sp)));   /* 12=(318-294)/2 中央寄せ */
+  }
+
+  /* -- 矢印: SP では非表示 -- */
+  .production__slider-arrow-wrap {
+    display: none;
+  }
+
+  /* -- 各スライド -- */
+  /* Figma SP: w=294px */
+  .production__slide {
+    width: calc(294 * 100vw / var(--base-sp));
+  }
+
+  /* -- スライド画像エリア -- */
+  /* Figma SP: mt=12px h=197px rounded=10px shadow */
+  .production__slide-img {
+    margin-top:    calc(12  * 100vw / var(--base-sp));
+    height:        calc(197 * 100vw / var(--base-sp));
+    border-radius: calc(10  * 100vw / var(--base-sp));
+    box-shadow: 0 0 calc(10 * 100vw / var(--base-sp)) 0 rgba(0, 0, 0, 0.25);
+  }
+
+  /* -- スライドラベル -- */
+  /* Figma SP: 20px / mt=18px（スライド下端から） */
+  .production__slide-label {
+    font-size:  calc(20 * 100vw / var(--base-sp));
+    margin-top: calc(18 * 100vw / var(--base-sp));
+  }
+
+  /* -- ページネーションドット -- */
+  /* Figma SP: gap=21px（34px dot 間の edge-to-edge） / mt=38px from slider */
+  .production__dots {
+    gap:        calc(21 * 100vw / var(--base-sp));
+    margin-top: calc(38 * 100vw / var(--base-sp));
+  }
+
+  /* Figma SP: 34×34px / rounded=26px / 20px font */
+  .production__dot {
+    width:         calc(34 * 100vw / var(--base-sp));
+    height:        calc(34 * 100vw / var(--base-sp));
+    border-radius: calc(26 * 100vw / var(--base-sp));
+    font-size:     calc(20 * 100vw / var(--base-sp));
+  }
+
+  /* ============================================================
+    9-SP. Worksセクション（SP）
+    Figma参照 (SP / 390px): node-id:148-1565
+      section: px=24 pb=40
+      card: w=full(342) py=64 rounded=10 inner-gap=38
+      heading: EN=30px gradient / JA=24px lh=34px / gap=24
+      header-gap: 42 / desc: 16px lh=24px center 6行
+      carousel-viewport: 318×281 / slide: 294px img-h=197 img-mt=12
+      label: 20px lh=30px mt=18 2行
+      dots: gap=21 size=34×34 rounded=26 font=20
+  ============================================================ */
+
+  .works {
+    padding-top:    0;
+    padding-bottom: calc(40 * 100vw / var(--base-sp));
+    padding-left:   calc(24 * 100vw / var(--base-sp));
+    padding-right:  calc(24 * 100vw / var(--base-sp));
+  }
+
+  /* -- カード -- */
+  .works__card {
+    width:          100%;
+    margin:         0;
+    padding-top:    calc(64 * 100vw / var(--base-sp));
+    padding-bottom: calc(64 * 100vw / var(--base-sp));
+    border-radius:  10px;
+    gap:            calc(38 * 100vw / var(--base-sp));
+  }
+
+  /* -- イラスト: SP では非表示 -- */
+  .works__illust {
+    display: none;
+  }
+
+  /* -- ヘッダー（見出し+説明） -- */
+  .works__header {
+    width: 100%;
+    gap:   calc(42 * 100vw / var(--base-sp));
+  }
+
+  /* -- 見出し -- */
+  .works__heading {
+    width: 100%;
+    gap:   calc(24 * 100vw / var(--base-sp));
+  }
+
+  .works__heading-en {
+    font-size: calc(30 * 100vw / var(--base-sp));
+  }
+
+  .works__heading-ja {
+    font-size:   calc(24 * 100vw / var(--base-sp));
+    line-height: calc(34 * 100vw / var(--base-sp));
+    white-space: normal;
+  }
+
+  /* -- 説明テキスト -- */
+  .works__desc__br {
+    display: block;   /* SP: 改行として機能 */
+  }
+
+  .works__desc {
+    font-size:   calc(16 * 100vw / var(--base-sp));
+    line-height: calc(24 * 100vw / var(--base-sp));
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  /* -- カルーセルビューポート -- */
+  /* height: img-mt(12) + img-h(197) + label-mt(18) + label-2行(60) = 287px → 余裕を持たせ290px */
+  .works__carousel-viewport {
+    width:  calc(318 * 100vw / var(--base-sp));
+    height: calc(290 * 100vw / var(--base-sp));
+    margin: 0 auto;
+  }
+
+  /* -- カルーセルトラック: SP用スケール & gap -- */
+  .works__carousel-track {
+    gap: calc(24 * 100vw / var(--base-sp));
+    transform: translateX(calc(var(--works-offset, 12) * 100vw / var(--base-sp)));   /* 12=(318-294)/2 中央寄せ */
+  }
+
+  /* -- 各スライド -- */
+  .works__work {
+    width: calc(294 * 100vw / var(--base-sp));
+  }
+
+  /* -- スライド画像 -- */
+  .works__work-img {
+    margin-top: calc(12  * 100vw / var(--base-sp));
+    height:     calc(197 * 100vw / var(--base-sp));
+  }
+
+  /* -- スライドラベル -- */
+  .works__work-label {
+    font-size:   calc(20 * 100vw / var(--base-sp));
+    line-height: calc(30 * 100vw / var(--base-sp));
+    margin-top:  calc(18 * 100vw / var(--base-sp));
+    white-space: normal;
+  }
+
+  .works__work-label__br {
+    display: block;   /* SP: 改行として機能 */
+  }
+
+  /* -- ドット -- */
+  .works__dots {
+    gap: calc(21 * 100vw / var(--base-sp));
+  }
+
+  .works__dot {
+    width:         calc(34 * 100vw / var(--base-sp));
+    height:        calc(34 * 100vw / var(--base-sp));
+    border-radius: calc(26 * 100vw / var(--base-sp));
+    font-size:     calc(20 * 100vw / var(--base-sp));
+  }
+
+  /* ============================================================
+    10-SP. Flowセクション（SP）
+    Figma参照 (SP / 390px):
+      section: pt=0, pb=40, px=24
+      illust: 非表示
+      card: py=64, radius=10, gap=42
+      heading: EN=30px, JA=24px/lh=34, gap=24
+      steps: col, w=294, gap=8, center
+      step: row, px=24, py=20, gap=24, radius=10
+      step-icon: 40×40
+      step-text: col, gap=16, flex:1
+      step-title: 16px/lh=24, bold
+      step-desc: 12px/lh=18, medium
+      arrow: 11×19, rotate(90deg)
+  ============================================================ */
+
+  .flow {
+    padding-top:    0;
+    padding-bottom: calc(40 * 100vw / var(--base-sp));
+    padding-left:   calc(24 * 100vw / var(--base-sp));
+    padding-right:  calc(24 * 100vw / var(--base-sp));
+  }
+
+  .flow__illust {
+    display: none;
+  }
+
+  .flow__card {
+    width:          100%;
+    padding-top:    calc(64 * 100vw / var(--base-sp));
+    padding-bottom: calc(64 * 100vw / var(--base-sp));
+    border-radius:  10px;
+    gap:            calc(42 * 100vw / var(--base-sp));
+  }
+
+  .flow__heading {
+    gap: calc(24 * 100vw / var(--base-sp));
+  }
+
+  .flow__heading-en {
+    font-size: calc(30 * 100vw / var(--base-sp));
+  }
+
+  .flow__heading-ja {
+    font-size:   calc(24 * 100vw / var(--base-sp));
+    line-height: calc(34 * 100vw / var(--base-sp));
+  }
+
+  /* -- ステップを縦並びに変更 -- */
+  .flow__steps {
+    flex-direction: column;
+    align-items:    center;
+    gap:            calc(8 * 100vw / var(--base-sp));
+    width:          calc(294 * 100vw / var(--base-sp));
+  }
+
+  /* -- ステップカード: 横レイアウト（アイコン左・テキスト右） -- */
+  /* px: 24→16 に縮小しテキスト幅を確保（「お打ち合わせ・ヒアリング」1行収まるよう調整） */
+  .flow__step {
+    flex-direction:  row;
+    align-items:     center;
+    justify-content: flex-start;
+    width:           100%;
+    padding-top:     calc(20 * 100vw / var(--base-sp));
+    padding-bottom:  calc(20 * 100vw / var(--base-sp));
+    padding-left:    calc(16 * 100vw / var(--base-sp));
+    padding-right:   calc(16 * 100vw / var(--base-sp));
+    gap:             calc(24 * 100vw / var(--base-sp));
+    border-radius:   10px;
+  }
+
+  .flow__step-icon {
+    width:       calc(40 * 100vw / var(--base-sp));
+    height:      calc(40 * 100vw / var(--base-sp));
+    flex-shrink: 0;
+  }
+
+  /* -- タイトル+説明をまとめるラッパー（SP用） -- */
+  .flow__step-text {
+    display:        flex;
+    flex-direction: column;
+    gap:            calc(16 * 100vw / var(--base-sp));
+    flex:           1;
+  }
+
+  /* PC専用brをSPで非表示 */
+  .flow__br-pc {
+    display: none;
+  }
+
+  .flow__step-title {
+    font-size:   calc(16 * 100vw / var(--base-sp));
+    line-height: calc(24 * 100vw / var(--base-sp));
+    text-align:  left;
+  }
+
+  .flow__step-desc {
+    font-size:   calc(12 * 100vw / var(--base-sp));
+    line-height: calc(18 * 100vw / var(--base-sp));
+    text-align:  left;
+  }
+
+  /* 矢印: 左向きSVGを rotate(-90deg) で下向きに */
+  .flow__arrow {
+    width:      calc(11 * 100vw / var(--base-sp));
+    height:     calc(19 * 100vw / var(--base-sp));
+    align-self: center;
+    transform:  rotate(-90deg);
+  }
+
+  /* ============================================================
+    11-SP. FAQセクション（SP）
+    Figma参照 (SP / 390px):
+      section: pt=0, pb=40, px=24
+      illust: 非表示
+      card: py=64, radius=10, gap=42, margin-top=0
+      heading: EN=30px, JA=24px/lh=34, gap=24
+      list: w=294, gap=20
+      item: px=20, py=24, radius=10
+        q-row: badge(35×35)+gap(11)+question(20px/lh26)
+        divider: 1px, ~5px below q-row
+        answer: 14px/lh22, tracking=0.42, ~16px below divider
+  ============================================================ */
+
+  .faq {
+    padding-top:    0;
+    padding-bottom: calc(40 * 100vw / var(--base-sp));
+    padding-left:   calc(24 * 100vw / var(--base-sp));
+    padding-right:  calc(24 * 100vw / var(--base-sp));
+  }
+
+  .faq__illust {
+    display: none;
+  }
+
+  .faq__card {
+    width:          100%;
+    margin-top:     0;
+    padding-top:    calc(64 * 100vw / var(--base-sp));
+    padding-bottom: calc(64 * 100vw / var(--base-sp));
+    border-radius:  10px;
+    gap:            calc(42 * 100vw / var(--base-sp));
+  }
+
+  .faq__heading {
+    gap: calc(24 * 100vw / var(--base-sp));
+  }
+
+  .faq__heading-en {
+    font-size: calc(30 * 100vw / var(--base-sp));
+  }
+
+  .faq__heading-ja {
+    font-size:   calc(24 * 100vw / var(--base-sp));
+    line-height: calc(34 * 100vw / var(--base-sp));
+  }
+
+  .faq__list {
+    width: calc(294 * 100vw / var(--base-sp));
+    gap:   calc(20 * 100vw / var(--base-sp));
+  }
+
+  .faq__item {
+    padding-top:    calc(24 * 100vw / var(--base-sp));
+    padding-bottom: calc(24 * 100vw / var(--base-sp));
+    padding-left:   calc(20 * 100vw / var(--base-sp));
+    padding-right:  calc(20 * 100vw / var(--base-sp));
+    border-radius:  10px;
+    gap:            calc(16 * 100vw / var(--base-sp));
+  }
+
+  .faq__q-section {
+    gap: calc(5 * 100vw / var(--base-sp));
+  }
+
+  .faq__q-row {
+    gap:         calc(11 * 100vw / var(--base-sp));
+    align-items: flex-start;
+  }
+
+  .faq__badge {
+    width:      calc(35 * 100vw / var(--base-sp));
+    height:     calc(35 * 100vw / var(--base-sp));
+    font-size:  calc(18 * 100vw / var(--base-sp));
+    background: #5dc1da;
+  }
+
+  .faq__question {
+    font-size:   calc(20 * 100vw / var(--base-sp));
+    line-height: calc(26 * 100vw / var(--base-sp));
+  }
+
+  .faq__answer {
+    font-size:      calc(14 * 100vw / var(--base-sp));
+    line-height:    calc(22 * 100vw / var(--base-sp));
+    letter-spacing: calc(0.42 * 100vw / var(--base-sp));
+  }
+
+  /* ============================================================
+    12-SP. CTAセクション（SP）
+    Figma参照 (SP / 390px):
+      section: py=80, px=24
+      inner: w=342, gap=39
+      top: gap=40
+      headline: 28px/lh=38, 3行 (SP用br使用)
+      btn: w=342, h=60, radius=50px
+      btn-text: 16px, tracking=0.48
+      tel-label: 16px Bold/lh=24, tracking=0.48
+      phone-row: icon(17×17) + number(24px Montserrat SemiBold, tracking=1.2)
+      hours: 14px Medium/lh=30, tracking=0.42
+  ============================================================ */
+
+  .cta {
+    padding-top:    calc(80 * 100vw / var(--base-sp));
+    padding-bottom: calc(80 * 100vw / var(--base-sp));
+    padding-left:   calc(24 * 100vw / var(--base-sp));
+    padding-right:  calc(24 * 100vw / var(--base-sp));
+  }
+
+  .cta__inner {
+    width: calc(342 * 100vw / var(--base-sp));
+    gap:   calc(39  * 100vw / var(--base-sp));
+  }
+
+  .cta__top {
+    gap: calc(40 * 100vw / var(--base-sp));
+  }
+
+  /* SP: 「展示会タペストリー・」で改行 */
+  .cta__headline__br {
+    display: block;
+  }
+
+  .cta__headline {
+    font-size:   calc(28 * 100vw / var(--base-sp));
+    line-height: calc(38 * 100vw / var(--base-sp));
+  }
+
+  .cta__btn {
+    width:         calc(342 * 100vw / var(--base-sp));
+    height:        calc(60  * 100vw / var(--base-sp));
+    border-radius: calc(50  * 100vw / var(--base-sp));   /* SP基準で計算してpill形状を維持 */
+    gap:           calc(10  * 100vw / var(--base-sp));
+  }
+
+  .cta__btn-icon {
+    width:  calc(17 * 100vw / var(--base-sp));   /* Figma SP: 16.794px */
+    height: calc(13 * 100vw / var(--base-sp));   /* Figma SP: 12.667px */
+  }
+
+  .cta__btn-text {
+    font-size:      calc(16 * 100vw / var(--base-sp));
+    letter-spacing: calc(0.48 * 100vw / var(--base-sp));
+  }
+
+  .cta__contact {
+    width: 100%;
+    gap:   calc(8 * 100vw / var(--base-sp));
+  }
+
+  .cta__phone-block {
+    gap: calc(8 * 100vw / var(--base-sp));
+  }
+
+  .cta__phone-label {
+    font-size:      calc(16 * 100vw / var(--base-sp));
+    line-height:    calc(24 * 100vw / var(--base-sp));
+    letter-spacing: calc(0.48 * 100vw / var(--base-sp));
+  }
+
+  .cta__phone-icon {
+    width:  calc(17 * 100vw / var(--base-sp));
+    height: calc(17 * 100vw / var(--base-sp));
+  }
+
+  .cta__phone-number {
+    font-size:      calc(24 * 100vw / var(--base-sp));
+    letter-spacing: calc(1.2 * 100vw / var(--base-sp));
+  }
+
+  .cta__phone-hours {
+    font-size:      calc(14 * 100vw / var(--base-sp));
+    line-height:    calc(30 * 100vw / var(--base-sp));
+    letter-spacing: calc(0.42 * 100vw / var(--base-sp));
+  }
+
+  /* ============================================================
+    13-SP. フッター（SP）
+  ============================================================ */
+
+  .site-footer {
+    padding-top:    calc(24 * 100vw / var(--base-sp));
+    padding-bottom: calc(24 * 100vw / var(--base-sp));
+    padding-left:   calc(24 * 100vw / var(--base-sp));
+    padding-right:  calc(24 * 100vw / var(--base-sp));
+  }
+
+  .footer__inner {
+    flex-direction: column;
+    align-items: center;
+    gap: calc(20 * 100vw / var(--base-sp));
+  }
+
+  .footer__logo-img {
+    width: calc(72 * 100vw / var(--base-sp));
+  }
+
+  .footer__right {
+    width: 100%;
+    align-items: center;
+    gap: calc(16 * 100vw / var(--base-sp));
+  }
+
+  .footer__nav {
+    gap:       calc(24  * 100vw / var(--base-sp));
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .footer__nav-link {
+    font-size: calc(13 * 100vw / var(--base-sp));
+  }
+
+  .footer__copyright {
+    font-size:  calc(11 * 100vw / var(--base-sp));
+    text-align: center;
+    white-space: normal;
+  }
+
+}
