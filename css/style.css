@@ -1136,7 +1136,7 @@ button {
       desc: 20px Noto Bold / #1a1a1a / leading:32px / centered
     carousel-viewport: w:1268 / h:397 / overflow:hidden
       slide: w:516 img-h:344 / r:10 / gap:30
-      label: 24px Bold / mt:30 (374-344)
+      label: 24px Bold / lh:34 / mt:30 (374-344) / 2行
     dots: flex gap:32 / each 52×52 r:26
   Figma参照 (SP / 390px):
     ★要Figma確認
@@ -1297,21 +1297,27 @@ button {
   display: block;
 }
 
+/* Figma: 上端基準でクロップされているスライド用 */
+.works__work-img--top img {
+  object-position: top;
+}
+
 .works__work-label {
   --pc-fs: 24;   /* Figma PC: label font-size */
-  --pc-mt: 30;   /* Figma PC: margin-top (374-344=30px) */
+  --pc-lh: 34;   /* Figma PC: label line-height */
+  --pc-mt: 20;   /* Figma PC: margin-top */
 
   margin-top: calc(var(--pc-mt) * var(--vw) / var(--base-pc));
   font-family: var(--font-ja);
   font-weight: 700;
   font-size:   calc(var(--pc-fs) * var(--vw) / var(--base-pc));
   color: var(--color-black);
-  line-height: 1;
+  line-height: calc(var(--pc-lh) * var(--vw) / var(--base-pc));
   white-space: nowrap;
 }
 
 .works__work-label__br {
-  display: none;   /* PC: 1行 / SP: display:block で改行 */
+  display: block;   /* PC / SP ともに2行（Figma準拠） */
 }
 
 /* -- ページネーションドット（Production と同スタイル） -- */
@@ -2618,10 +2624,10 @@ button {
   }
 
   /* -- カルーセルビューポート -- */
-  /* height: img-mt(12) + img-h(197) + label-mt(18) + label-2行(60) = 287px → 余裕を持たせ290px */
+  /* height は固定しない → ラベルが3行に折り返してもクリップされない */
   .works__carousel-viewport {
     width:  calc(318 * 100vw / var(--base-sp));
-    height: calc(290 * 100vw / var(--base-sp));
+    height: auto;
     margin: 0 auto;
   }
 
@@ -2644,8 +2650,8 @@ button {
 
   /* -- スライドラベル -- */
   .works__work-label {
-    font-size:   calc(20 * 100vw / var(--base-sp));
-    line-height: calc(30 * 100vw / var(--base-sp));
+    font-size:   calc(20 * 80vw / var(--base-sp));
+    line-height: calc(30 * 80vw / var(--base-sp));
     margin-top:  calc(18 * 100vw / var(--base-sp));
     white-space: normal;
   }
